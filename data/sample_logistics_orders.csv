@@ -1,0 +1,121 @@
+Order_ID,Order_Date,Delivery_Date,Expected_Delivery_Date,Actual_Delivery_Date,Customer_City,Warehouse,Delivery_Partner,Shipping_Cost,Delivery_Status,Distance_KM,Payment_Mode
+ORD-1001,2026-01-03,2026-01-06,2026-01-06,2026-01-06,Chicago,Midwest Hub,SwiftFreight,24.50,Delivered,310,Card
+ORD-1002,2026-01-04,2026-01-08,2026-01-07,2026-01-08,Miami,Southeast Hub,MetroCourier,38.20,Delayed,640,UPI
+ORD-1003,2026-01-05,2026-01-08,2026-01-08,2026-01-08,Seattle,West Coast Hub,RapidLine,19.80,Delivered,185,Card
+ORD-1004,2026-01-06,2026-01-11,2026-01-09,2026-01-11,New York,Northeast Hub,BlueDart Express,46.75,Delayed,490,Net Banking
+ORD-1005,2026-01-07,2026-01-10,2026-01-10,2026-01-10,Austin,South Central Hub,SwiftFreight,21.40,Delivered,275,COD
+ORD-1006,2026-01-09,2026-01-13,2026-01-12,2026-01-13,Denver,Mountain Hub,PrimeHaul,31.60,Delayed,520,Card
+ORD-1007,2026-01-10,2026-01-12,2026-01-13,2026-01-12,Boston,Northeast Hub,RapidLine,18.90,Delivered,160,UPI
+ORD-1008,2026-01-12,2026-01-15,2026-01-15,2026-01-15,San Francisco,West Coast Hub,SwiftFreight,27.30,Delivered,340,Card
+ORD-1009,2026-01-14,,2026-01-18,,Miami,Southeast Hub,BlueDart Express,42.10,Pending,695,COD
+ORD-1010,2026-01-16,2026-01-20,2026-01-19,2026-01-20,Atlanta,Southeast Hub,MetroCourier,29.40,Delayed,410,Card
+ORD-1011,2026-01-18,2026-01-21,2026-01-21,2026-01-21,Chicago,Midwest Hub,RapidLine,22.15,Delivered,290,UPI
+ORD-1012,2026-01-20,2026-01-25,2026-01-23,2026-01-25,New York,Northeast Hub,MetroCourier,52.80,Delayed,580,Net Banking
+ORD-1013,2026-01-22,2026-01-25,2026-01-25,2026-01-25,Dallas,South Central Hub,SwiftFreight,20.50,Delivered,230,Card
+ORD-1014,2026-01-24,2026-01-27,2026-01-27,2026-01-27,Seattle,West Coast Hub,PrimeHaul,25.90,Delivered,305,Card
+ORD-1015,2026-01-26,2026-01-31,2026-01-29,2026-01-31,Miami,Southeast Hub,BlueDart Express,44.60,Delayed,670,COD
+ORD-1016,2026-01-28,2026-01-31,2026-01-31,2026-01-31,Phoenix,Mountain Hub,RapidLine,23.40,Delivered,330,UPI
+ORD-1017,2026-02-01,2026-02-04,2026-02-04,2026-02-04,Chicago,Midwest Hub,SwiftFreight,23.80,Delivered,300,Card
+ORD-1018,2026-02-02,2026-02-07,2026-02-05,2026-02-07,New York,Northeast Hub,BlueDart Express,49.90,Delayed,530,Card
+ORD-1019,2026-02-03,2026-02-06,2026-02-06,2026-02-06,Austin,South Central Hub,RapidLine,19.20,Delivered,210,UPI
+ORD-1020,2026-02-05,2026-02-10,2026-02-08,2026-02-10,Miami,Southeast Hub,MetroCourier,41.30,Delayed,655,COD
+ORD-1021,2026-02-06,2026-02-09,2026-02-09,2026-02-09,San Francisco,West Coast Hub,SwiftFreight,26.10,Delivered,320,Card
+ORD-1022,2026-02-08,,2026-02-12,,Denver,Mountain Hub,PrimeHaul,34.50,Pending,560,Net Banking
+ORD-1023,2026-02-10,2026-02-13,2026-02-13,2026-02-13,Boston,Northeast Hub,RapidLine,17.75,Delivered,155,Card
+ORD-1024,2026-02-11,2026-02-15,2026-02-14,2026-02-15,Atlanta,Southeast Hub,MetroCourier,31.20,Delayed,440,UPI
+ORD-1025,2026-02-13,2026-02-16,2026-02-16,2026-02-16,Dallas,South Central Hub,SwiftFreight,21.00,Delivered,245,Card
+ORD-1026,2026-02-15,2026-02-20,2026-02-18,2026-02-20,New York,Northeast Hub,BlueDart Express,51.40,Delayed,565,COD
+ORD-1027,2026-02-17,2026-02-19,2026-02-20,2026-02-19,Seattle,West Coast Hub,RapidLine,18.60,Delivered,175,Card
+ORD-1028,2026-02-19,2026-02-23,2026-02-22,2026-02-23,Miami,Southeast Hub,MetroCourier,39.80,Delayed,625,UPI
+ORD-1029,2026-02-21,2026-02-24,2026-02-24,2026-02-24,Phoenix,Mountain Hub,SwiftFreight,24.20,Delivered,350,Card
+ORD-1030,2026-02-23,2026-02-26,2026-02-26,2026-02-26,Chicago,Midwest Hub,PrimeHaul,28.40,Delivered,380,Net Banking
+ORD-1031,2026-02-25,2026-03-01,2026-02-28,2026-03-01,Denver,Mountain Hub,BlueDart Express,36.10,Delayed,590,COD
+ORD-1032,2026-02-27,,2026-03-03,,Austin,South Central Hub,SwiftFreight,20.90,Pending,260,Card
+ORD-1033,2026-03-01,2026-03-04,2026-03-04,2026-03-04,Chicago,Midwest Hub,RapidLine,21.80,Delivered,270,Card
+ORD-1034,2026-03-02,2026-03-07,2026-03-05,2026-03-07,New York,Northeast Hub,MetroCourier,54.10,Delayed,605,Net Banking
+ORD-1035,2026-03-04,2026-03-06,2026-03-07,2026-03-06,Seattle,West Coast Hub,SwiftFreight,20.40,Delivered,195,UPI
+ORD-1036,2026-03-05,2026-03-09,2026-03-08,2026-03-09,Miami,Southeast Hub,BlueDart Express,45.20,Delayed,685,COD
+ORD-1037,2026-03-07,2026-03-10,2026-03-10,2026-03-10,Dallas,South Central Hub,RapidLine,19.70,Delivered,220,Card
+ORD-1038,2026-03-08,2026-03-11,2026-03-11,2026-03-11,Boston,Northeast Hub,SwiftFreight,18.20,Delivered,150,Card
+ORD-1039,2026-03-10,2026-03-14,2026-03-13,2026-03-14,Atlanta,Southeast Hub,MetroCourier,30.60,Delayed,430,UPI
+ORD-1040,2026-03-12,2026-03-15,2026-03-15,2026-03-15,San Francisco,West Coast Hub,PrimeHaul,28.90,Delivered,365,Card
+ORD-1041,2026-03-14,2026-03-17,2026-03-17,2026-03-17,Phoenix,Mountain Hub,RapidLine,22.80,Delivered,315,COD
+ORD-1042,2026-03-15,2026-03-20,2026-03-18,2026-03-20,New York,Northeast Hub,BlueDart Express,50.30,Delayed,545,Card
+ORD-1043,2026-03-17,2026-03-20,2026-03-20,2026-03-20,Chicago,Midwest Hub,SwiftFreight,23.10,Delivered,295,UPI
+ORD-1044,2026-03-19,,2026-03-23,,Miami,Southeast Hub,MetroCourier,43.00,Pending,660,COD
+ORD-1045,2026-03-21,2026-03-24,2026-03-24,2026-03-24,Austin,South Central Hub,RapidLine,18.50,Delivered,205,Card
+ORD-1046,2026-03-22,2026-03-26,2026-03-25,2026-03-26,Denver,Mountain Hub,PrimeHaul,33.40,Delayed,535,Net Banking
+ORD-1047,2026-03-24,2026-03-27,2026-03-27,2026-03-27,Seattle,West Coast Hub,SwiftFreight,21.20,Delivered,215,Card
+ORD-1048,2026-03-26,2026-03-29,2026-03-29,2026-03-29,Boston,Northeast Hub,RapidLine,17.90,Delivered,145,UPI
+ORD-1049,2026-03-28,2026-04-02,2026-03-31,2026-04-02,New York,Northeast Hub,MetroCourier,53.60,Delayed,590,Card
+ORD-1050,2026-03-30,2026-04-02,2026-04-02,2026-04-02,Dallas,South Central Hub,SwiftFreight,20.80,Delivered,240,Card
+ORD-1051,2026-04-01,2026-04-04,2026-04-04,2026-04-04,Chicago,Midwest Hub,RapidLine,22.40,Delivered,285,UPI
+ORD-1052,2026-04-02,2026-04-06,2026-04-05,2026-04-06,Miami,Southeast Hub,BlueDart Express,43.80,Delayed,665,COD
+ORD-1053,2026-04-04,2026-04-06,2026-04-07,2026-04-06,Seattle,West Coast Hub,SwiftFreight,19.60,Delivered,190,Card
+ORD-1054,2026-04-05,2026-04-09,2026-04-08,2026-04-09,Atlanta,Southeast Hub,MetroCourier,30.10,Delayed,420,Card
+ORD-1055,2026-04-07,2026-04-10,2026-04-10,2026-04-10,San Francisco,West Coast Hub,RapidLine,25.40,Delivered,310,UPI
+ORD-1056,2026-04-09,2026-04-14,2026-04-12,2026-04-14,New York,Northeast Hub,BlueDart Express,48.90,Delayed,520,Net Banking
+ORD-1057,2026-04-11,2026-04-14,2026-04-14,2026-04-14,Phoenix,Mountain Hub,SwiftFreight,23.90,Delivered,340,Card
+ORD-1058,2026-04-12,,2026-04-16,,Denver,Mountain Hub,PrimeHaul,35.20,Pending,575,COD
+ORD-1059,2026-04-14,2026-04-17,2026-04-17,2026-04-17,Austin,South Central Hub,SwiftFreight,20.10,Delivered,235,Card
+ORD-1060,2026-04-16,2026-04-19,2026-04-19,2026-04-19,Boston,Northeast Hub,RapidLine,18.40,Delivered,165,UPI
+ORD-1061,2026-04-18,2026-04-23,2026-04-21,2026-04-23,Miami,Southeast Hub,MetroCourier,42.50,Delayed,650,COD
+ORD-1062,2026-04-20,2026-04-23,2026-04-23,2026-04-23,Dallas,South Central Hub,RapidLine,19.40,Delivered,225,Card
+ORD-1063,2026-04-22,2026-04-25,2026-04-25,2026-04-25,Chicago,Midwest Hub,PrimeHaul,27.80,Delivered,360,Net Banking
+ORD-1064,2026-04-24,2026-04-28,2026-04-27,2026-04-28,New York,Northeast Hub,MetroCourier,51.90,Delayed,575,Card
+ORD-1065,2026-04-26,2026-04-29,2026-04-29,2026-04-29,Seattle,West Coast Hub,SwiftFreight,20.70,Delivered,200,UPI
+ORD-1066,2026-04-28,2026-05-01,2026-05-01,2026-05-01,San Francisco,West Coast Hub,PrimeHaul,27.50,Delivered,335,Card
+ORD-1067,2026-05-01,2026-05-04,2026-05-04,2026-05-04,Chicago,Midwest Hub,SwiftFreight,23.20,Delivered,290,Card
+ORD-1068,2026-05-02,2026-05-07,2026-05-05,2026-05-07,New York,Northeast Hub,BlueDart Express,49.40,Delayed,535,Net Banking
+ORD-1069,2026-05-04,2026-05-07,2026-05-07,2026-05-07,Austin,South Central Hub,RapidLine,18.90,Delivered,215,UPI
+ORD-1070,2026-05-06,2026-05-10,2026-05-09,2026-05-10,Miami,Southeast Hub,BlueDart Express,44.10,Delayed,675,COD
+ORD-1071,2026-05-08,2026-05-10,2026-05-11,2026-05-10,Seattle,West Coast Hub,RapidLine,18.30,Delivered,170,Card
+ORD-1072,2026-05-10,,2026-05-14,,Atlanta,Southeast Hub,MetroCourier,32.40,Pending,455,COD
+ORD-1073,2026-05-12,2026-05-15,2026-05-15,2026-05-15,Dallas,South Central Hub,SwiftFreight,20.30,Delivered,230,Card
+ORD-1074,2026-05-14,2026-05-17,2026-05-17,2026-05-17,Boston,Northeast Hub,RapidLine,17.60,Delivered,140,UPI
+ORD-1075,2026-05-16,2026-05-20,2026-05-19,2026-05-20,Denver,Mountain Hub,PrimeHaul,34.80,Delayed,550,Card
+ORD-1076,2026-05-18,2026-05-21,2026-05-21,2026-05-21,Phoenix,Mountain Hub,SwiftFreight,23.50,Delivered,330,UPI
+ORD-1077,2026-05-20,2026-05-23,2026-05-23,2026-05-23,San Francisco,West Coast Hub,SwiftFreight,26.40,Delivered,325,Card
+ORD-1078,2026-05-22,2026-05-27,2026-05-25,2026-05-27,New York,Northeast Hub,MetroCourier,55.20,Delayed,610,Net Banking
+ORD-1079,2026-05-24,2026-05-27,2026-05-27,2026-05-27,Chicago,Midwest Hub,RapidLine,21.90,Delivered,275,Card
+ORD-1080,2026-05-26,2026-05-29,2026-05-29,2026-05-29,Austin,South Central Hub,PrimeHaul,24.60,Delivered,300,UPI
+ORD-1081,2026-05-28,2026-06-01,2026-05-31,2026-06-01,Miami,Southeast Hub,MetroCourier,40.90,Delayed,635,COD
+ORD-1082,2026-05-30,,2026-06-03,,New York,Northeast Hub,BlueDart Express,48.10,Pending,510,Card
+ORD-1083,2026-06-01,2026-06-04,2026-06-04,2026-06-04,Chicago,Midwest Hub,SwiftFreight,22.90,Delivered,280,Card
+ORD-1084,2026-06-02,2026-06-06,2026-06-05,2026-06-06,Atlanta,Southeast Hub,MetroCourier,31.50,Delayed,445,UPI
+ORD-1085,2026-06-04,2026-06-06,2026-06-07,2026-06-06,Seattle,West Coast Hub,SwiftFreight,19.40,Delivered,185,Card
+ORD-1086,2026-06-05,2026-06-09,2026-06-08,2026-06-09,Denver,Mountain Hub,BlueDart Express,37.20,Delayed,595,COD
+ORD-1087,2026-06-07,2026-06-10,2026-06-10,2026-06-10,Dallas,South Central Hub,RapidLine,19.10,Delivered,215,Card
+ORD-1088,2026-06-08,2026-06-11,2026-06-11,2026-06-11,Boston,Northeast Hub,SwiftFreight,18.10,Delivered,155,UPI
+ORD-1089,2026-06-10,2026-06-14,2026-06-13,2026-06-14,Miami,Southeast Hub,BlueDart Express,44.70,Delayed,680,COD
+ORD-1090,2026-06-12,2026-06-15,2026-06-15,2026-06-15,San Francisco,West Coast Hub,RapidLine,25.80,Delivered,315,Card
+ORD-1091,2026-06-14,2026-06-17,2026-06-17,2026-06-17,Phoenix,Mountain Hub,SwiftFreight,24.10,Delivered,345,Card
+ORD-1092,2026-06-15,2026-06-20,2026-06-18,2026-06-20,New York,Northeast Hub,MetroCourier,52.30,Delayed,585,Net Banking
+ORD-1093,2026-06-17,2026-06-20,2026-06-20,2026-06-20,Chicago,Midwest Hub,PrimeHaul,27.10,Delivered,355,Card
+ORD-1094,2026-06-18,,2026-06-22,,Seattle,West Coast Hub,PrimeHaul,24.90,Pending,295,UPI
+ORD-1095,2026-06-19,2026-06-22,2026-06-22,2026-06-22,Austin,South Central Hub,SwiftFreight,20.20,Delivered,240,Card
+ORD-1096,2026-06-20,2026-06-24,2026-06-23,2026-06-24,Atlanta,Southeast Hub,BlueDart Express,33.60,Delayed,470,COD
+ORD-1097,2026-06-21,2026-06-24,2026-06-24,2026-06-24,Boston,Northeast Hub,RapidLine,18.00,Delivered,150,Card
+ORD-1098,2026-06-22,2026-06-25,2026-06-25,2026-06-25,Dallas,South Central Hub,SwiftFreight,21.10,Delivered,250,UPI
+ORD-1099,2026-06-23,,2026-06-27,,Miami,Southeast Hub,MetroCourier,41.80,Pending,645,COD
+ORD-1100,2026-06-24,2026-06-27,2026-06-27,2026-06-27,San Francisco,West Coast Hub,SwiftFreight,26.80,Delivered,330,Card
+ORD-1101,2026-06-24,2026-06-27,2026-06-27,2026-06-27,Chicago,Midwest Hub,RapidLine,22.60,Delivered,290,Card
+ORD-1102,2026-06-25,2026-06-29,2026-06-28,2026-06-29,Denver,Mountain Hub,PrimeHaul,32.90,Delayed,530,Net Banking
+ORD-1103,2026-06-25,2026-06-28,2026-06-28,2026-06-28,Seattle,West Coast Hub,SwiftFreight,20.10,Delivered,195,UPI
+ORD-1104,2026-06-26,2026-06-30,2026-06-29,2026-06-30,New York,Northeast Hub,BlueDart Express,47.50,Delayed,505,Card
+ORD-1105,2026-06-26,2026-06-29,2026-06-29,2026-06-29,Phoenix,Mountain Hub,RapidLine,23.20,Delivered,320,Card
+ORD-1106,2026-06-27,2026-06-30,2026-06-30,2026-06-30,Austin,South Central Hub,SwiftFreight,19.80,Delivered,225,UPI
+ORD-1107,2026-06-27,2026-07-02,2026-06-30,2026-07-02,Miami,Southeast Hub,MetroCourier,43.40,Delayed,665,COD
+ORD-1108,2026-06-28,2026-07-01,2026-07-01,2026-07-01,Dallas,South Central Hub,PrimeHaul,25.20,Delivered,310,Card
+ORD-1109,2026-06-28,,2026-07-02,,Chicago,Midwest Hub,RapidLine,22.00,Pending,280,Card
+ORD-1110,2026-06-29,2026-07-02,2026-07-02,2026-07-02,Boston,Northeast Hub,SwiftFreight,18.70,Delivered,160,UPI
+ORD-1111,2026-06-29,2026-07-04,2026-07-02,2026-07-04,New York,Northeast Hub,MetroCourier,50.80,Delayed,560,Net Banking
+ORD-1112,2026-06-30,2026-07-03,2026-07-03,2026-07-03,Seattle,West Coast Hub,SwiftFreight,20.50,Delivered,205,Card
+ORD-1113,2026-06-12,2026-06-15,2026-06-15,2026-06-15,San Francisco,West Coast Hub,RapidLine,,Delivered,315,Card
+ORD-1114,2026-06-14,2026-06-17,2026-06-17,2026-06-17,,Midwest Hub,SwiftFreight,24.10,Delivered,295,UPI
+ORD-1115,2026-06-16,2026-06-20,2026-06-19,2026-06-20,Atlanta,Southeast Hub,BlueDart Express,INVALID,Delayed,460,COD
+ORD-1004,2026-01-06,2026-01-11,2026-01-09,2026-01-11,New York,Northeast Hub,BlueDart Express,46.75,Delayed,490,Net Banking
+ORD-1020,2026-02-05,2026-02-10,2026-02-08,2026-02-10,Miami,Southeast Hub,MetroCourier,41.30,Delayed,655,COD
+ORD-1116,2026-06-18,2026-06-21,2026-06-21,2026-06-21,Phoenix,Mountain Hub,RapidLine,23.60,Delivered,bad_km,Card
+ORD-1117,2026-06-19,2026-06-22,2026-06-22,2026-06-22,Boston,Northeast Hub,SwiftFreight,18.30,Cancelled,155,Card
+ORD-1118,not-a-date,2026-06-25,2026-06-24,2026-06-25,Denver,Mountain Hub,PrimeHaul,32.10,Delayed,520,Net Banking
