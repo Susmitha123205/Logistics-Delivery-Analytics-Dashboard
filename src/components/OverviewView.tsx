@@ -1,9 +1,10 @@
+import React from 'react';
 import {
+  Area,
+  AreaChart,
   CartesianGrid,
   Cell,
   Legend,
-  Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -11,487 +12,440 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowRight, Info } from 'lucide-react';
-import type { DatasetAnalytics } from '../types/logistics';
-import { formatCurrency } from '../utils/analytics';
+import { ArrowRight, BarChart3, Sparkles, Users } from 'lucide-react';
+import {
+  DataQualityReport,
+  FilteredAnalytics,
+  MIN_ROLE_SAMPLE_FOR_COMPARISON,
+  NavSection,
+} from '../types/recruitment';
 import { ChartCard } from './ChartCard';
-import type { NavTab } from './Sidebar';
 
 interface OverviewViewProps {
-  analytics: DatasetAnalytics;
-  onNavigate: (tab: NavTab) => void;
+  analytics: FilteredAnalytics;
+  quality: DataQualityReport;
+  onNavigate: (section: NavSection) => void;
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  Delivered: '#047857',
-  Delayed: '#dc2626',
-  Pending: '#d97706',
-  Cancelled: '#64748b',
-  Other: '#1d4ed8',
-  Unknown: '#94a3b8',
-};
+export function OverviewView({ analytics, quality, onNavigate }: OverviewViewProps) {
+  const { kpis, monthlyTrends, statusDistribution, roleMetrics, funnelStages } = analytics;
+  const totalSafe = Math.max(kpis.totalApplicants, 1);
 
-interface KpiItem {
-  label: string;
-  value: string;
-  detail: string;
-  accent?: 'default' | 'success' | 'danger' | 'warning';
-}
-
-export function OverviewView({ analytics, onNavigate }: OverviewViewProps) {
-  const {
-    kpis,
-    quality,
-    currency,
-    comparison,
-    monthlyTrends,
-    statusBreakdown,
-    cityMetrics,
-    onTimeVsDelayed,
-  } = analytics;
-
-  const costLabelSuffix = currency.code ? '' : ' (currency unspecified)';
-
-  const kpiItems: KpiItem[] = [
+  const kpiCards = [
     {
-      label: 'Total orders',
-      value: kpis.totalOrders.toLocaleString(),
-      detail:
-        quality.duplicateRowCount > 0
-          ? `${quality.totalRows} CSV rows − ${quality.duplicateRowCount} duplicate(s)`
-          : `All ${quality.totalRows.toLocaleString()} unique CSV rows`,
+      label: 'Total Applicants',
+      value: kpis.totalApplicants.toLocaleString(),
+      meta: `Cleaned records · ${kpis.avgExperienceYears !== null ? `avg ${kpis.avgExperienceYears.toFixed(1)} yrs exp` : 'experience N/A'}`,
+      tone: 'text-slate-900',
+      barColor: '#0F172A',
+      barPct: kpis.totalApplicants > 0 ? 100 : 0,
+      topAccent: 'bg-gradient-to-r from-slate-800 to-slate-600',
+      cardBg: 'bg-gradient-to-br from-white via-white to-slate-50/90',
     },
     {
-      label: 'Delivered orders',
-      value: kpis.deliveredOrders !== null ? kpis.deliveredOrders.toLocaleString() : 'Unavailable',
-      detail:
-        kpis.deliveredOrders !== null && kpis.totalOrders > 0
-          ? `${kpis.deliveredOrders}/${kpis.totalOrders} unique orders (${((kpis.deliveredOrders / kpis.totalOrders) * 100).toFixed(1)}%)`
-          : 'Requires Delivery_Status column',
-      accent: kpis.deliveredOrders !== null ? 'success' : 'default',
+      label: 'Selected Candidates',
+      value: kpis.hasStatusData ? kpis.selectedCandidates.toLocaleString() : 'Unavailable',
+      meta:
+        kpis.hasStatusData && kpis.totalApplicants > 0
+          ? `${kpis.selectedCandidates} / ${kpis.totalApplicants} total · ${kpis.avgSelectedScore !== null ? `avg score ${kpis.avgSelectedScore}` : 'no score'}`
+          : 'Requires Recruitment_Status',
+      tone: 'text-emerald-700',
+      barColor: '#059669',
+      barPct: kpis.hasStatusData ? (kpis.selectedCandidates / totalSafe) * 100 : 0,
+      topAccent: 'bg-gradient-to-r from-emerald-600 to-teal-500',
+      cardBg: 'bg-gradient-to-br from-white via-white to-emerald-50/70',
     },
     {
-      label: 'Pending orders',
-      value: kpis.pendingOrders !== null ? kpis.pendingOrders.toLocaleString() : 'Unavailable',
-      detail:
-        kpis.pendingOrders !== null && kpis.totalOrders > 0
-          ? `${kpis.pendingOrders}/${kpis.totalOrders} unique orders (${((kpis.pendingOrders / kpis.totalOrders) * 100).toFixed(1)}%)`
-          : 'Requires Delivery_Status column',
-      accent: kpis.pendingOrders !== null ? 'warning' : 'default',
+      label: 'Shortlisted Candidates',
+      value: kpis.hasStatusData ? kpis.shortlistedCandidates.toLocaleString() : 'Unavailable',
+      meta:
+        kpis.hasStatusData && kpis.shortlistRate !== null
+          ? `${kpis.shortlistRate.toFixed(1)}% advancing in pipeline`
+          : 'Requires Recruitment_Status',
+      tone: 'text-brand-700',
+      barColor: 'var(--accent-600)',
+      barPct: kpis.hasStatusData ? (kpis.shortlistedCandidates / totalSafe) * 100 : 0,
+      topAccent: 'accent-gradient-bg',
+      cardBg: 'bg-gradient-to-br from-white via-white to-brand-50/90',
     },
     {
-      label: 'Delayed orders',
-      value: kpis.delayedOrders !== null ? kpis.delayedOrders.toLocaleString() : 'Unavailable',
-      detail:
-        kpis.delayedOrders !== null && kpis.totalOrders > 0
-          ? `${kpis.delayedOrders}/${kpis.totalOrders} unique orders (${((kpis.delayedOrders / kpis.totalOrders) * 100).toFixed(1)}%)`
-          : 'Requires Delivery_Status column',
-      accent: kpis.delayedOrders !== null && kpis.delayedOrders > 0 ? 'danger' : 'default',
+      label: 'Pending Applications',
+      value: kpis.hasStatusData ? kpis.pendingApplications.toLocaleString() : 'Unavailable',
+      meta:
+        kpis.hasStatusData && kpis.pendingRate !== null
+          ? `${kpis.pendingRate.toFixed(1)}% awaiting decision`
+          : 'Requires Recruitment_Status',
+      tone: 'text-amber-700',
+      barColor: '#D97706',
+      barPct: kpis.hasStatusData ? (kpis.pendingApplications / totalSafe) * 100 : 0,
+      topAccent: 'bg-gradient-to-r from-amber-500 to-orange-500',
+      cardBg: 'bg-gradient-to-br from-white via-white to-amber-50/70',
     },
     {
-      label: 'Average delivery time',
-      value: kpis.avgDeliveryDays !== null ? `${kpis.avgDeliveryDays.toFixed(2)} days` : 'Unavailable',
-      detail: kpis.hasDeliveryTimeData
-        ? `Across ${kpis.deliveryTimeSampleSize} valid Order → Delivery pairs`
-        : 'Requires Order_Date & delivery date',
+      label: 'Rejected Candidates',
+      value: kpis.hasStatusData ? kpis.rejectedCandidates.toLocaleString() : 'Unavailable',
+      meta:
+        kpis.hasStatusData && kpis.rejectionRate !== null
+          ? `${kpis.rejectionRate.toFixed(1)}% of filtered applicants`
+          : 'Requires Recruitment_Status',
+      tone: 'text-rose-700',
+      barColor: '#E11D48',
+      barPct: kpis.hasStatusData ? (kpis.rejectedCandidates / totalSafe) * 100 : 0,
+      topAccent: 'bg-gradient-to-r from-rose-600 to-red-500',
+      cardBg: 'bg-gradient-to-br from-white via-white to-rose-50/70',
     },
     {
-      label: 'On-time delivery',
-      value: kpis.onTimeDeliveryPct !== null ? `${kpis.onTimeDeliveryPct.toFixed(1)}%` : 'Unavailable',
-      detail:
-        kpis.onTimeSampleSize > 0
-          ? `${kpis.onTimeCount}/${kpis.onTimeSampleSize} valid Expected vs Actual dates`
-          : 'Requires valid Expected & Actual dates',
-    },
-    {
-      label: 'Total shipping cost',
-      value: kpis.hasCostData ? formatCurrency(kpis.totalShippingCost, currency) : 'Unavailable',
-      detail: kpis.hasCostData
-        ? `Avg ${formatCurrency(kpis.avgShippingCost, currency)} (${kpis.costSampleSize} rows)${costLabelSuffix}`
-        : 'Requires valid Shipping_Cost values',
-    },
-    {
-      label: 'Delivery success rate',
-      value: kpis.deliverySuccessRate !== null ? `${kpis.deliverySuccessRate.toFixed(1)}%` : 'Unavailable',
-      detail:
-        kpis.deliverySuccessRate !== null && kpis.completedDeliveriesCount !== null
-          ? `(${kpis.deliveredOrders} Delivered + ${kpis.delayedOrders} Delayed) / ${kpis.totalOrders} orders`
-          : 'Requires Delivery_Status column',
+      label: 'Overall Selection Rate',
+      value: kpis.overallSelectionRate !== null ? `${kpis.overallSelectionRate.toFixed(1)}%` : 'Unavailable',
+      meta:
+        kpis.overallSelectionRate !== null
+          ? `${kpis.selectedCandidates} / ${kpis.totalApplicants} · decided ${kpis.decidedSelectionRate !== null ? `${kpis.decidedSelectionRate.toFixed(1)}%` : 'N/A'}`
+          : 'Requires Recruitment_Status',
+      tone: 'text-brand-700',
+      barColor: 'var(--accent-600)',
+      barPct: kpis.overallSelectionRate ?? 0,
+      topAccent: 'accent-gradient-bg',
+      cardBg: 'bg-gradient-to-br from-white via-white to-brand-50/90',
     },
   ];
 
-  const hasIssues =
-    quality.duplicateRowCount > 0 ||
-    quality.totalMissingCells > 0 ||
-    quality.totalInvalidCells > 0 ||
-    quality.missingColumns.length > 0;
+  const hasMonthly = monthlyTrends.length > 0;
+  const hasStatus = statusDistribution.length > 0 && kpis.totalApplicants > 0;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Delivery overview
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 tabular-nums">
-            {quality.filename}
-            <span aria-hidden="true"> · </span>
-            {quality.uniqueRows.toLocaleString()} unique orders
-            <span aria-hidden="true"> · </span>
-            {quality.completenessScore}% completeness
-            <span aria-hidden="true"> · </span>
-            {currency.label}
-            {kpis.cancelledOrders !== null && (
-              <>
-                <span aria-hidden="true"> · </span>
-                {kpis.cancelledOrders} cancelled
-              </>
-            )}
-          </p>
-        </div>
+      {/* Executive Theme-Gradient Command Strip with Live Hiring Funnel */}
+      <section className="rounded-2xl hero-gradient-bg text-white p-6 sm:p-7 bg-grid-subtle border border-white/15 shadow-lg anim-card">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-6 space-y-3">
+            <div className="text-xs font-medium text-blue-200">
+              Hiring pipeline snapshot · {quality.filename}
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white [text-wrap:balance]">
+              {kpis.overallSelectionRate !== null
+                ? `${kpis.overallSelectionRate.toFixed(1)}% overall selection rate across ${kpis.totalApplicants.toLocaleString()} applicants`
+                : `${kpis.totalApplicants.toLocaleString()} cleaned applicant records ready for analysis`}
+            </h2>
+            <p className="text-sm text-slate-300 leading-relaxed max-w-xl">
+              {kpis.avgSelectedScore !== null && kpis.avgRejectedScore !== null
+                ? `Selected candidates average ${kpis.avgSelectedScore.toFixed(1)} on screening assessments compared to ${kpis.avgRejectedScore.toFixed(1)} for rejected candidates. Data completeness stands at ${quality.completenessScore.toFixed(1)}%.`
+                : `Data completeness stands at ${quality.completenessScore.toFixed(1)}% with ${quality.duplicateRowCount} duplicate(s) flagged and preserved for auditing.`}
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('analytics')}
+                className="inline-flex items-center gap-2 h-9 px-4 text-xs font-medium text-navy-900 bg-white hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap"
+              >
+                <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+                Explore analytics
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('applicants')}
+                className="inline-flex items-center gap-2 h-9 px-4 text-xs font-medium text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-lg transition-colors whitespace-nowrap"
+              >
+                <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                Manage applicants
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('insights')}
+                className="inline-flex items-center gap-2 h-9 px-4 text-xs font-medium text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
+              >
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                AI briefing
+              </button>
+            </div>
+          </div>
 
+          <div className="lg:col-span-6 space-y-3 bg-white/6 border border-white/12 rounded-xl p-4 sm:p-5">
+            <div className="flex items-center justify-between text-xs text-slate-300">
+              <span className="font-semibold text-white">Live funnel conversion</span>
+              <span className="font-mono tabular-nums text-blue-200">
+                Decided rate: {kpis.decidedSelectionRate !== null ? `${kpis.decidedSelectionRate.toFixed(1)}%` : 'N/A'}
+              </span>
+            </div>
+            <div className="space-y-2.5">
+              {funnelStages.map((stage) => (
+                <div key={stage.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-200">{stage.label}</span>
+                    <span className="font-mono tabular-nums text-white font-medium">
+                      {stage.count.toLocaleString()}{' '}
+                      <span className="text-slate-300 font-normal">({stage.sharePct.toFixed(1)}%)</span>
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/12 overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{
+                        width: `${Math.max(stage.count > 0 ? 3 : 0, Math.min(100, stage.sharePct))}%`,
+                        backgroundColor:
+                          stage.label === 'Selected Candidates'
+                            ? '#34D399'
+                            : stage.label === 'Shortlisted + Selected'
+                            ? '#60A5FA'
+                            : '#CBD5E1',
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Upgraded Colorful KPI Grid with hover lift & staggered entrance */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {kpiCards.map((card, idx) => (
+          <div
+            key={card.label}
+            className={`${card.cardBg} border border-slate-200/90 hover:border-slate-300 rounded-xl overflow-hidden flex flex-col card-interactive anim-card stagger-${idx + 1}`}
+          >
+            <div className={`h-1.5 w-full ${card.topAccent}`} aria-hidden="true" />
+            <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-slate-500">{card.label}</span>
+                <span className="text-[11px] font-mono tabular-nums text-slate-400">
+                  {card.barPct.toFixed(1)}%
+                </span>
+              </div>
+              <span className={`text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight ${card.tone}`}>
+                {card.value}
+              </span>
+              <div className="space-y-2">
+                <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, card.barPct))}%`,
+                      backgroundColor: card.barColor,
+                    }}
+                  />
+                </div>
+                <span className="block text-xs text-slate-500">{card.meta}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Data quality banner */}
+      <div className="bg-white border border-slate-200 rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs text-slate-600 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold text-slate-900">Data quality</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono tabular-nums">{quality.completenessScore.toFixed(1)}% completeness</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono tabular-nums">{quality.duplicateRowCount} duplicates flagged</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono tabular-nums">{quality.totalMissingCells} missing cells</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono tabular-nums">{quality.totalInvalidCells} invalid values</span>
+        </div>
         <button
           type="button"
-          onClick={() => onNavigate('insights')}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:text-blue-900 transition-colors whitespace-nowrap self-start sm:self-auto"
+          onClick={() => onNavigate('upload')}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline whitespace-nowrap"
         >
-          View AI insights
-          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          Inspect &amp; clean data
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
 
-      {hasIssues && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-blue-50/70 border border-blue-200/80 rounded-lg text-xs sm:text-sm text-slate-700">
-          <div className="flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-brand-700 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              Quality check detected{' '}
-              <span className="font-mono font-medium text-slate-900 tabular-nums">
-                {quality.duplicateRowCount}
-              </span>{' '}
-              duplicate rows,{' '}
-              <span className="font-mono font-medium text-slate-900 tabular-nums">
-                {quality.totalMissingCells}
-              </span>{' '}
-              missing cells,{' '}
-              <span className="font-mono font-medium text-slate-900 tabular-nums">
-                {quality.totalInvalidCells}
-              </span>{' '}
-              invalid values
-              {quality.missingColumns.length > 0 && (
-                <>
-                  , and{' '}
-                  <span className="font-mono font-medium text-slate-900 tabular-nums">
-                    {quality.missingColumns.length}
-                  </span>{' '}
-                  missing optional columns
-                </>
-              )}
-              .
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('upload')}
-            className="text-xs font-medium text-brand-700 hover:underline whitespace-nowrap shrink-0 self-start sm:self-auto"
-          >
-            Open quality report
-          </button>
-        </div>
-      )}
-
-      {/* 8 Required KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {kpiItems.map((item) => {
-          const valueColor =
-            item.accent === 'success'
-              ? 'text-emerald-700'
-              : item.accent === 'danger'
-              ? 'text-red-700'
-              : item.accent === 'warning'
-              ? 'text-amber-700'
-              : 'text-slate-900';
-
-          return (
-            <div
-              key={item.label}
-              className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-2"
-            >
-              <span className="text-xs font-medium text-slate-500">{item.label}</span>
-              <span
-                className={`font-mono text-2xl font-semibold tracking-tight tabular-nums ${
-                  item.value === 'Unavailable' ? 'text-slate-400 text-lg' : valueColor
-                }`}
-              >
-                {item.value}
-              </span>
-              <span className="text-[11px] text-slate-500 leading-snug">{item.detail}</span>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Primary Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Main Charts */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-stretch">
         <ChartCard
-          className="lg:col-span-2"
-          title="Monthly delivery trend"
-          subtitle="Order volume, delivered, delayed, and cancelled counts grouped by Order_Date month"
+          title="Monthly Application Trends"
+          subtitle="Filtered volume and hiring outcomes over time"
+          className="xl:col-span-2"
           unavailableReason={
-            monthlyTrends.length === 0
-              ? 'Monthly trend analysis requires valid dates in the Order_Date column.'
+            !hasMonthly
+              ? quality.missingColumns.includes('Application_Date')
+                ? 'Application_Date column is missing from this dataset.'
+                : 'No applications with valid dates match the current filters.'
               : undefined
           }
-          missingColumns={monthlyTrends.length === 0 ? ['Order_Date'] : undefined}
         >
-          <div className="h-[290px] w-full min-w-0">
+          <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <LineChart data={monthlyTrends} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis
-                  dataKey="monthLabel"
-                  tick={{ fill: '#64748b', fontSize: 12 }}
-                  axisLine={{ stroke: '#cbd5e1' }}
-                  tickLine={false}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fill: '#64748b', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
+              <AreaChart data={monthlyTrends} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+                <defs>
+                  <linearGradient id="totalGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0F172A" stopOpacity={0.14} />
+                    <stop offset="95%" stopColor="#0F172A" stopOpacity={0.01} />
+                  </linearGradient>
+                  <linearGradient id="selectedGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#047857" stopOpacity={0.16} />
+                    <stop offset="95%" stopColor="#047857" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} width={36} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#0f172a',
-                    border: 'none',
-                    borderRadius: 8,
-                    color: '#f8fafc',
-                    fontSize: 12,
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#CBD5E1',
+                    borderRadius: '8px',
+                    fontSize: '12px',
                   }}
                 />
-                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
-                <Line
-                  type="monotone"
-                  dataKey="total"
-                  name="Total orders"
-                  stroke="#1d4ed8"
-                  strokeWidth={2.5}
-                  dot={{ r: 3.5 }}
-                  activeDot={{ r: 5 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="delivered"
-                  name="Delivered"
-                  stroke="#047857"
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="delayed"
-                  name="Delayed"
-                  stroke="#dc2626"
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                />
-              </LineChart>
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                <Area type="monotone" dataKey="total" name="Total" stroke="#0F172A" fill="url(#totalGrad)" strokeWidth={2.25} />
+                <Area type="monotone" dataKey="selected" name="Selected" stroke="#047857" fill="url(#selectedGrad)" strokeWidth={2} />
+                <Area type="monotone" dataKey="shortlisted" name="Shortlisted" stroke="#1D4ED8" fill="none" strokeWidth={2} />
+                <Area type="monotone" dataKey="rejected" name="Rejected" stroke="#DC2626" fill="none" strokeWidth={1.75} strokeDasharray="4 4" />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         </ChartCard>
 
         <ChartCard
-          title="Delivery status breakdown"
-          subtitle={`Delivered, delayed, pending, and cancelled across ${kpis.totalOrders} unique orders`}
+          title="Recruitment Status Distribution"
+          subtitle="Share of filtered applicants by stage"
           unavailableReason={
-            statusBreakdown.length === 0
-              ? 'Status distribution requires the Delivery_Status column.'
+            !hasStatus
+              ? quality.missingColumns.includes('Recruitment_Status')
+                ? 'Recruitment_Status column is missing from this dataset.'
+                : 'No applicants match the current filters.'
               : undefined
           }
-          missingColumns={statusBreakdown.length === 0 ? ['Delivery_Status'] : undefined}
         >
-          <div className="h-[220px] w-full min-w-0">
+          <div className="h-[205px] w-full">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <PieChart>
                 <Pie
-                  data={statusBreakdown}
+                  data={statusDistribution}
                   dataKey="count"
                   nameKey="status"
                   cx="50%"
                   cy="50%"
-                  innerRadius={56}
-                  outerRadius={84}
+                  innerRadius={54}
+                  outerRadius={82}
                   paddingAngle={2}
                 >
-                  {statusBreakdown.map((entry) => (
-                    <Cell
-                      key={entry.status}
-                      fill={STATUS_COLORS[entry.status] ?? '#64748b'}
-                    />
+                  {statusDistribution.map((entry) => (
+                    <Cell key={entry.status} fill={entry.color} />
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(value: unknown, name: unknown) => [`${String(value)} orders`, String(name)]}
+                  formatter={(value: unknown, name: unknown) => [`${value} candidates`, String(name)]}
                   contentStyle={{
-                    backgroundColor: '#0f172a',
-                    border: 'none',
-                    borderRadius: 8,
-                    color: '#f8fafc',
-                    fontSize: 12,
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#CBD5E1',
+                    borderRadius: '8px',
+                    fontSize: '12px',
                   }}
                 />
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="mt-2 divide-y divide-slate-100">
-            {statusBreakdown.map((item) => (
-              <div key={item.status} className="flex items-center justify-between py-1.5 text-xs">
-                <div className="flex items-center gap-2 text-slate-700">
-                  <span
-                    className="w-2.5 h-2.5 rounded-sm shrink-0"
-                    style={{ backgroundColor: STATUS_COLORS[item.status] ?? '#64748b' }}
-                    aria-hidden="true"
-                  />
-                  <span>{item.status}</span>
+          <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+            {statusDistribution.map((s) => (
+              <div key={s.status} className="space-y-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-2 text-slate-700 font-medium">
+                    <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: s.color }} aria-hidden="true" />
+                    {s.status}
+                  </span>
+                  <span className="font-mono tabular-nums text-slate-900">
+                    {s.count}{' '}
+                    <span className="text-slate-500">({s.percentage.toFixed(1)}%)</span>
+                  </span>
                 </div>
-                <span className="font-mono text-slate-900 tabular-nums">
-                  {item.count.toLocaleString()} ({item.percentage}%)
-                </span>
+                <div className="h-1 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-full rounded-full" style={{ width: `${s.percentage}%`, backgroundColor: s.color }} />
+                </div>
               </div>
             ))}
           </div>
         </ChartCard>
       </div>
 
-      {/* Bottom Summary Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ChartCard
-          title="Cities with most delayed deliveries"
-          subtitle={
-            comparison.missingCityOrders > 0
-              ? `Ranked by delayed count · ${comparison.missingCityOrders} orders missing Customer_City`
-              : 'Ranked by delayed count from Customer_City'
-          }
-          action={
-            cityMetrics.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => onNavigate('analytics')}
-                className="text-xs font-medium text-brand-700 hover:underline whitespace-nowrap"
-              >
-                Full breakdown
-              </button>
-            ) : undefined
-          }
-          unavailableReason={
-            cityMetrics.length === 0 ? 'City delay ranking requires the Customer_City column.' : undefined
-          }
-          missingColumns={cityMetrics.length === 0 ? ['Customer_City'] : undefined}
-        >
-          {!comparison.hasReliableCityComparison && cityMetrics.length > 0 && (
-            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-              {comparison.cityComparisonNote}
+      {/* Role Pipeline Snapshot Table with inline bars */}
+      <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">Role pipeline snapshot</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Selection rate = Selected ÷ Role applicants. Roles with fewer than {MIN_ROLE_SAMPLE_FOR_COMPARISON} applicants are flagged as low sample.
             </p>
-          )}
-          <div className="overflow-x-auto -mx-5 sm:-mx-6 px-5 sm:px-6">
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('analytics')}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-700 hover:underline whitespace-nowrap"
+          >
+            Open full analytics
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        {roleMetrics.length === 0 ? (
+          <div className="p-8 text-center text-xs text-slate-500">
+            No role data matches the current filters.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-xs font-medium text-slate-500">
-                  <th className="py-2 pr-4">City</th>
-                  <th className="py-2 px-3 text-right">Orders</th>
-                  <th className="py-2 px-3 text-right">Delayed</th>
-                  <th className="py-2 pl-3 text-right">Delay rate</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
+                  <th className="px-5 py-3">Job Role</th>
+                  <th className="px-4 py-3 text-right">Applicants</th>
+                  <th className="px-4 py-3 text-right">Selected</th>
+                  <th className="px-4 py-3 text-right">Shortlisted</th>
+                  <th className="px-4 py-3 text-right">Pending</th>
+                  <th className="px-4 py-3 text-right">Rejected</th>
+                  <th className="px-4 py-3 w-[170px]">Selection Rate</th>
+                  <th className="px-5 py-3 w-[120px] text-right">Avg Score</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
-                {cityMetrics.slice(0, 6).map((row) => (
-                  <tr key={row.city} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-2.5 pr-4 font-medium text-slate-900 whitespace-nowrap">
-                      {row.city}
-                      {!row.hasSufficientSample && (
-                        <span className="ml-1.5 text-[11px] font-normal text-amber-700">
-                          (n&lt;{comparison.minOrdersForComparison})
+                {roleMetrics.map((row) => (
+                  <tr key={row.role} className="hover:bg-slate-50/90 transition-colors">
+                    <td className="px-5 py-3 whitespace-nowrap">
+                      <div className="font-medium text-slate-900">
+                        {row.role}
+                        {!row.reliableComparison && (
+                          <span className="ml-2 text-xs font-normal text-amber-700">(low sample)</span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500">{row.department}</div>
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-900">{row.total}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-700 font-medium">{row.selected}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-brand-700">{row.shortlisted}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-700">{row.pending}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums text-red-700">{row.rejected}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.min(100, row.selectionRate)}%`,
+                              backgroundColor: row.reliableComparison ? 'var(--accent-700)' : '#94A3B8',
+                            }}
+                          />
+                        </div>
+                        <span className="font-mono tabular-nums text-xs font-medium text-slate-900 w-11 text-right">
+                          {row.selectionRate.toFixed(1)}%
                         </span>
-                      )}
+                      </div>
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-xs text-slate-700 tabular-nums">
-                      {row.total}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-xs text-red-700 tabular-nums">
-                      {row.delayed}
-                    </td>
-                    <td className="py-2.5 pl-3 text-right font-mono text-xs text-slate-900 tabular-nums">
-                      {row.delayRate !== null ? `${row.delayRate.toFixed(1)}%` : '—'}
+                    <td className="px-5 py-3 text-right font-mono tabular-nums text-slate-700">
+                      {row.avgScore !== null ? `${row.avgScore.toFixed(1)}` : '—'}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </ChartCard>
-
-        <ChartCard
-          title="On-time vs late (date-verified)"
-          subtitle="Strictly compares valid Expected_Delivery_Date vs Actual_Delivery_Date pairs only"
-          unavailableReason={
-            onTimeVsDelayed.denominator === 0
-              ? 'Requires both valid Expected_Delivery_Date and Actual_Delivery_Date columns (no fallback to Delivery_Status).'
-              : undefined
-          }
-          missingColumns={
-            onTimeVsDelayed.denominator === 0
-              ? ['Expected_Delivery_Date', 'Actual_Delivery_Date']
-              : undefined
-          }
-        >
-          <div className="space-y-5 pt-2">
-            <div>
-              <div className="flex justify-between text-xs mb-1.5">
-                <span className="font-medium text-emerald-700">On-time (Actual ≤ Expected)</span>
-                <span className="font-mono text-slate-900 tabular-nums">
-                  {onTimeVsDelayed.onTime}/{onTimeVsDelayed.denominator} ({onTimeVsDelayed.onTimePct ?? 0}%)
-                </span>
-              </div>
-              <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-emerald-600 rounded-full transition-all"
-                  style={{ width: `${onTimeVsDelayed.onTimePct ?? 0}%` }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs mb-1.5">
-                <span className="font-medium text-red-700">Late (Actual &gt; Expected)</span>
-                <span className="font-mono text-slate-900 tabular-nums">
-                  {onTimeVsDelayed.late}/{onTimeVsDelayed.denominator} ({onTimeVsDelayed.latePct ?? 0}%)
-                </span>
-              </div>
-              <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-red-600 rounded-full transition-all"
-                  style={{ width: `${onTimeVsDelayed.latePct ?? 0}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 space-y-2 text-xs text-slate-600">
-              <div>
-                <span className="text-slate-500">Top on-time partner: </span>
-                <span className={comparison.topOnTimePartner ? 'font-semibold text-slate-900' : 'text-amber-800'}>
-                  {comparison.topPartnerMessage}
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-500">Not evaluated (missing Expected or Actual date): </span>
-                <span className="font-mono font-medium text-slate-900 tabular-nums">
-                  {onTimeVsDelayed.notEvaluated}
-                </span>
-              </div>
-            </div>
-          </div>
-        </ChartCard>
-      </div>
+        )}
+      </section>
     </div>
   );
 }

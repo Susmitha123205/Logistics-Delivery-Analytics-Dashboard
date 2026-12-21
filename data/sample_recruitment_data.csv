@@ -1,0 +1,145 @@
+Candidate_ID,Candidate_Name,Email,Job_Role,Department,Experience,Application_Date,Screening_Score,Recruitment_Status,Source
+CND-1001,Aarav Mehta,aarav.mehta@example.com,Data Analyst,Analytics,3,2026-05-03,86,Selected,LinkedIn
+CND-1002,Maya Lin,maya.lin@example.com,Senior Frontend Engineer,Engineering,7,2026-05-04,91,Selected,Referral
+CND-1003,Daniel Brooks,daniel.brooks@example.com,Backend Engineer,Engineering,5,2026-05-05,74,Shortlisted,Indeed
+CND-1004,Sofia Alvarez,sofia.alvarez@example.com,Product Designer,Design,4,2026-05-07,68,Rejected,Company Site
+CND-1005,Priya Nair,priya.nair@example.com,Data Analyst,Analytics,2,2026-05-08,79,Shortlisted,LinkedIn
+CND-1006,Liam O'Connor,liam.oconnor@example.com,Cloud DevOps Engineer,Infrastructure,6,2026-05-09,88,Selected,Referral
+CND-1007,Hannah Kim,hannah.kim@example.com,HR Coordinator,People,1,2026-05-11,64,Rejected,Indeed
+CND-1008,Noah Patel,noah.patel@example.com,QA Automation Engineer,Engineering,4,2026-05-12,77,Pending,Naukri
+CND-1009,Claire Dubois,claire.dubois@example.com,Product Manager,Product,8,2026-05-14,83,Shortlisted,LinkedIn
+CND-1010,Rohan Verma,rohan.verma@example.com,Backend Engineer,Engineering,3,2026-05-15,59,Rejected,Company Site
+CND-1011,Emily Carter,emily.carter@example.com,Senior Frontend Engineer,Engineering,6,2026-05-17,62,Rejected,Indeed
+CND-1012,Omar Hassan,omar.hassan@example.com,Data Analyst,Analytics,5,2026-05-19,90,Selected,Referral
+CND-1013,Zoe Bennett,zoe.bennett@example.com,Product Designer,Design,3,2026-05-20,81,Shortlisted,LinkedIn
+CND-1014,Arjun Reddy,arjun.reddy@example.com,Backend Engineer,Engineering,2,2026-05-21,54,Rejected,Naukri
+CND-1015,Chloe Nguyen,chloe.nguyen@example.com,HR Coordinator,People,3,2026-05-23,84,Selected,Company Site
+CND-1016,Ethan Wright,ethan.wright@example.com,Cloud DevOps Engineer,Infrastructure,9,2026-05-25,71,Pending,LinkedIn
+CND-1017,Neha Kulkarni,neha.kulkarni@example.com,Data Analyst,Analytics,1,2026-05-27,58,Rejected,Indeed
+CND-1018,Lucas Meyer,lucas.meyer@example.com,Product Manager,Product,10,2026-05-28,89,Selected,Referral
+CND-1019,Ananya Iyer,ananya.iyer@example.com,Senior Frontend Engineer,Engineering,5,2026-05-30,76,Shortlisted,LinkedIn
+CND-1020,Gabriel Santos,gabriel.santos@example.com,QA Automation Engineer,Engineering,2,2026-06-01,61,Rejected,Company Site
+CND-1021,Rachel Foster,rachel.foster@example.com,Product Designer,Design,6,2026-06-02,87,Selected,Referral
+CND-1022,Vikram Singh,vikram.singh@example.com,Backend Engineer,Engineering,4,2026-06-04,72,pending,LinkedIn
+CND-1023,Isabella Rossi,isabella.rossi@example.com,Data Analyst,Analytics,4,2026-06-05,82,Shortlisted,Indeed
+CND-1024,Kevin Park,kevin.park@example.com,Cloud DevOps Engineer,Infrastructure,5,2026-06-07,49,Rejected,Naukri
+CND-1025,Meera Joshi,meera.joshi@example.com,HR Coordinator,People,2,2026-06-08,73,Shortlisted,Company Site
+CND-1026,Benjamin Cole,benjamin.cole@example.com,Senior Frontend Engineer,Engineering,8,2026-06-09,93,Selected,Referral
+CND-1027,Fatima Al-Mansoor,fatima.almansoor@example.com,Product Manager,Product,7,2026-06-11,65,Rejected,LinkedIn
+CND-1028,Siddharth Rao,siddharth.rao@example.com,Backend Engineer,Engineering,3,2026-06-12,78,Shortlisted,Naukri
+CND-1029,Olivia Hughes,olivia.hughes@example.com,Data Analyst,Analytics,2,2026-06-14,66,Pending,Indeed
+CND-1030,Jason Lee,jason.lee@example.com,QA Automation Engineer,Engineering,5,2026-06-15,85,Selected,LinkedIn
+CND-1031,Kavya Sharma,kavya.sharma@example.com,Product Designer,Design,1,2026-06-17,57,Rejected,Company Site
+CND-1032,Matthew Green,matthew.green@example.com,Backend Engineer,Engineering,6,2026-06-18,89,SELECTED,Referral
+CND-1033,Diya Menon,diya.menon@example.com,HR Coordinator,People,4,2026-06-20,76,Pending,LinkedIn
+CND-1034,Samuel Ortiz,samuel.ortiz@example.com,Cloud DevOps Engineer,Infrastructure,7,2026-06-21,69,Rejected,Indeed
+CND-1035,Grace Tan,grace.tan@example.com,Data Analyst,Analytics,6,2026-06-23,92,Selected,Referral
+CND-1036,Aditya Desai,aditya.desai@example.com,Senior Frontend Engineer,Engineering,4,2026-06-24,71,In Review,Naukri
+CND-1037,Lauren Price,lauren.price@example.com,Product Manager,Product,5,2026-06-26,63,Rejected,Company Site
+CND-1038,Karthik Nair,karthik.nair@example.com,Backend Engineer,Engineering,7,2026-06-27,84,Shortlisted,LinkedIn
+CND-1039,Natalie Brooks,natalie.brooks@example.com,QA Automation Engineer,Engineering,3,2026-06-29,52,Rejected,Indeed
+CND-1040,Daniela Silva,daniela.silva@example.com,Product Designer,Design,5,2026-06-30,78,Shortlisted,Company Site
+CND-1041,Rishabh Gupta,rishabh.gupta@example.com,Data Analyst,Analytics,3,2026-07-02,75,Pending,LinkedIn
+CND-1042,Megan Ross,megan.ross@example.com,HR Coordinator,People,0,2026-07-03,55,Rejected,Indeed
+CND-1043,Andrew Kim,andrew.kim@example.com,Senior Frontend Engineer,Engineering,9,2026-07-04,88,Selected,Referral
+CND-1044,Tanvi Kapoor,tanvi.kapoor@example.com,Backend Engineer,Engineering,2,2026-07-06,48,Rejected,Naukri
+CND-1045,Christopher Bell,christopher.bell@example.com,Cloud DevOps Engineer,Infrastructure,8,2026-07-07,81,Shortlisted,LinkedIn
+CND-1046,Pooja Bhat,pooja.bhat@example.com,Data Analyst,Analytics,4,2026-07-08,94,Selected,Referral
+CND-1047,Joshua Ward,joshua.ward@example.com,Product Manager,Product,6,2026-07-09,67,rejected,Company Site
+CND-1048,Sneha Choudhary,sneha.choudhary@example.com,QA Automation Engineer,Engineering,4,2026-07-11,79,Shortlisted,Naukri
+CND-1049,David Miller,david.miller@example.com,Backend Engineer,Engineering,10,2026-07-12,86,Selected,Referral
+CND-1050,Aisha Khan,aisha.khan@example.com,Product Designer,Design,2,2026-07-13,60,Rejected,LinkedIn
+CND-1051,Nikhil Jain,nikhil.jain@example.com,Data Analyst,Analytics,5,2026-07-15,83,Shortlisted,Company Site
+CND-1052,Sarah Jenkins,sarah.jenkins@example.com,Senior Frontend Engineer,Engineering,3,2026-07-16,56,Rejected,Indeed
+CND-1053,Ryan Cooper,ryan.cooper@example.com,HR Coordinator,People,2,2026-07-17,68,Pending,LinkedIn
+CND-1054,Isha Malhotra,isha.malhotra@example.com,Backend Engineer,Engineering,1,2026-07-18,43,Rejected,Naukri
+CND-1055,Thomas Reed,thomas.reed@example.com,Cloud DevOps Engineer,Infrastructure,4,2026-07-19,73,Shortlisted,Company Site
+CND-1056,Shruti Saxena,shruti.saxena@example.com,Data Analyst,Analytics,0,2026-07-21,69,Pending,Indeed
+CND-1057,Eric Sanchez,eric.sanchez@example.com,Product Manager,Product,9,2026-07-22,74,Shortlisted,LinkedIn
+CND-1058,Kiran Pillai,kiran.pillai@example.com,QA Automation Engineer,Engineering,6,2026-07-23,82,Selected,Referral
+CND-1059,Julia Adams,julia.adams@example.com,Product Designer,Design,4,2026-07-24,64,Rejected,Company Site
+CND-1060,Manish Tiwari,manish.tiwari@example.com,Backend Engineer,Engineering,5,2026-07-25,70,Pending,Naukri
+CND-1061,Rebecca Howard,rebecca.howard@example.com,Senior Frontend Engineer,Engineering,7,2026-07-27,90,Selected,LinkedIn
+CND-1062,Varun Khanna,varun.khanna@example.com,Data Analyst,Analytics,3,2026-07-28,61,Rejected,Indeed
+CND-1063,Samantha Cruz,samantha.cruz@example.com,HR Coordinator,People,5,2026-07-29,87,Selected,Referral
+CND-1064,Gaurav Mishra,gaurav.mishra@example.com,Backend Engineer,Engineering,4,2026-07-30,53,Rejected,Company Site
+CND-1065,Ashley Turner,ashley.turner@example.com,Cloud DevOps Engineer,Infrastructure,11,2026-08-01,91,Selected,Referral
+CND-1066,Devika Rao,devika.rao@example.com,Data Analyst,Analytics,2,2026-08-02,N/A,Pending,LinkedIn
+CND-1067,Patrick Sullivan,patrick.sullivan@example.com,Product Manager,Product,4,2026-08-03,58,Rejected,Indeed
+CND-1068,Ritika Agarwal,ritika.agarwal@example.com,QA Automation Engineer,Engineering,3,2026-08-04,76,Shortlisted,Naukri
+CND-1069,Brandon Hayes,brandon.hayes@example.com,Senior Frontend Engineer,Engineering,5,2026-08-06,80,Shortlisted,Company Site
+CND-1070,Deepak Yadav,deepak.yadav@example.com,Backend Engineer,Engineering,6,2026-08-07,65,Rejected,LinkedIn
+CND-1071,Victoria Torres,victoria.torres@example.com,Product Designer,Design,7,2026-08-08,92,Selected,Referral
+CND-1072,Harsh Vardhan,harsh.vardhan@example.com,Data Analyst,Analytics,1,2026-08-10,47,Rejected,Indeed
+CND-1073,Stephanie Gomez,stephanie.gomez@example.com,HR Coordinator,People,3,2026-08-11,72,Shortlisted,Company Site
+CND-1074,Nathaniel Scott,nathaniel.scott@example.com,Cloud DevOps Engineer,Infrastructure,6,2026-08-12,77,Pending,LinkedIn
+CND-1075,Aditi Kulkarni,aditi.kulkarni@example.com,Backend Engineer,Engineering,8,2026-08-14,88,Selected,Referral
+CND-1076,Justin Morales,justin.morales@example.com,Senior Frontend Engineer,Engineering,2,2026-08-15,51,Rejected,Indeed
+CND-1077,Maya Deshmukh,maya.deshmukh@example.com,Data Analyst,Analytics,4,2026-08-16,84,Shortlisted,LinkedIn
+CND-1078,Aaron Phillips,aaron.phillips@example.com,Product Manager,Product,12,2026-08-17,85,Selected,Referral
+CND-1079,Simran Kaur,simran.kaur@example.com,QA Automation Engineer,Engineering,1,2026-08-18,59,Rejected,Naukri
+CND-1080,Tyler Bennett,tyler.bennett@example.com,Backend Engineer,Engineering,3,2026-08-20,66,Rejected,Company Site
+CND-1081,Nisha Reddy,nisha.reddy@example.com,Product Designer,Design,5,2026-08-21,74,Pending,LinkedIn
+CND-1082,Connor Walsh,connor.walsh@example.com,Data Analyst,Analytics,7,2026-08-22,89,Selected,Company Site
+CND-1083,Sonal Patel,sonal.patel@example.com,HR Coordinator,People,1,2026-08-24,46,Rejected,Indeed
+CND-1084,Caleb Stewart,caleb.stewart@example.com,Senior Frontend Engineer,Engineering,6,2026-08-25,75,Pending,LinkedIn
+CND-1085,Pranav Joshi,pranav.joshi@example.com,Backend Engineer,Engineering,-2,2026-08-26,62,Rejected,Naukri
+CND-1086,Kimberly Rivera,kimberly.rivera@example.com,Cloud DevOps Engineer,Infrastructure,3,2026-08-27,54,Rejected,Indeed
+CND-1087,Aniket Kulkarni,aniket.kulkarni@example.com,Data Analyst,Analytics,5,2026-08-28,78,Shortlisted,LinkedIn
+CND-1088,Michelle Chang,michelle.chang@example.com,Product Manager,Product,6,2026-08-29,60,Rejected,Company Site
+CND-1089,Rajesh Kumar,rajesh.kumar@example.com,QA Automation Engineer,Engineering,4,2026-08-31,81,shortlist,Naukri
+CND-1090,Laura Fisher,laura.fisher@example.com,Senior Frontend Engineer,Engineering,10,2026-09-01,94,Selected,Referral
+CND-1091,Tanya Bhatia,tanya.bhatia@example.com,Backend Engineer,Engineering,2,2026-09-02,71,Pending,LinkedIn
+CND-1092,Zachary Morgan,zachary.morgan@example.com,Product Designer,Design,3,2026-09-04,67,Rejected,Indeed
+CND-1093,Bhavna Shah,bhavna.shah@example.com,Data Analyst,Analytics,4,2026-09-05,87,Selected,LinkedIn
+CND-1094,Ian Wallace,ian.wallace@example.com,HR Coordinator,People,6,2026-09-06,79,Shortlisted,Company Site
+CND-1095,Sagar Verma,sagar.verma@example.com,Cloud DevOps Engineer,Infrastructure,5,2026-09-07,63,Rejected,Naukri
+CND-1096,Madison Cox,madison.cox@example.com,Backend Engineer,Engineering,7,2026-09-09,83,Shortlisted,Referral
+CND-1097,Pallavi Nair,pallavi.nair@example.com,Senior Frontend Engineer,Engineering,3,2026-09-10,64,Pending,LinkedIn
+CND-1098,Evan Richardson,evan.richardson@example.com,Data Analyst,Analytics,2,2026-09-11,55,Rejected,Indeed
+CND-1099,Komal Gupta,komal.gupta@example.com,Product Manager,Product,8,2026-09-12,72,Pending,Company Site
+CND-1100,Austin Kelly,austin.kelly@example.com,QA Automation Engineer,Engineering,5,2026-09-14,69,Rejected,Indeed
+CND-1101,Meghna Roy,meghna.roy@example.com,Product Designer,Design,6,2026-09-15,85,Selected,LinkedIn
+CND-1102,Dylan Sanders,dylan.sanders@example.com,Backend Engineer,Engineering,4,2026-09-16,125,Shortlisted,Company Site
+CND-1103,Shweta Mishra,shweta.mishra@example.com,Data Analyst,Analytics,3,bad-date,74,Shortlisted,Naukri
+CND-1104,Jordan Price,jordan.price@example.com,HR Coordinator,People,2,2026-09-18,52,Rejected,Indeed
+CND-1105,Ritesh Agarwal,ritesh.agarwal@example.com,Cloud DevOps Engineer,Infrastructure,9,2026-09-19,86,Selected,Referral
+CND-1106,Haley Brooks,haley.brooks@example.com,Senior Frontend Engineer,Engineering,4,2026-09-20,73,Pending,LinkedIn
+CND-1107,Alok Sharma,alok.sharma@example.com,Backend Engineer,Engineering,1,2026-09-21,45,Rejected,Naukri
+CND-1108,Morgan Reed,morgan.reed@example.com,Data Analyst,Analytics,8,2026-09-23,93,Selected,Referral
+CND-1109,Nandini Iyer,nandini.iyer@example.com,Product Designer,Design,2,2026-09-24,62,Rejected,Company Site
+CND-1110,Kyle Patterson,kyle.patterson@example.com,Product Manager,Product,3,2026-09-25,57,Rejected,Indeed
+CND-1111,Aparna Sen,aparna.sen@example.com,QA Automation Engineer,Engineering,7,2026-09-26,88,Selected,LinkedIn
+CND-1112,Trevor Hughes,trevor.hughes@example.com,Backend Engineer,Engineering,5,2026-09-28,76,Pending,Company Site
+CND-1113,Swati Kapoor,swati.kapoor@example.com,,Analytics,4,2026-09-29,80,Shortlisted,LinkedIn
+CND-1114,Logan Bryant,logan.bryant@example.com,Senior Frontend Engineer,Engineering,6,2026-09-30,68,Rejected,Indeed
+CND-1115,Rekha Menon,rekha.menon@example.com,HR Coordinator,People,NA,2026-10-01,70,Pending,Company Site
+CND-1116,Sean Griffin,sean.griffin@example.com,Cloud DevOps Engineer,Infrastructure,4,2026-10-02,58,Rejected,Indeed
+CND-1117,Vidya Krishnan,vidya.krishnan@example.com,Data Analyst,Analytics,6,2026-10-04,90,Selected,Referral
+CND-1118,not-an-email-user,not-an-email,Backend Engineer,Engineering,3,2026-10-05,not-a-score,Pending,Naukri
+CND-1119,Grace Kim,grace.kim@example.com,Product Designer,Design,5,2026-10-06,82,Shortlisted,LinkedIn
+CND-1120,Arvind Nair,arvind.nair@example.com,Data Analyst,Analytics,1,2026-10-07,50,Rejected,Indeed
+CND-1121,Brooke Alexander,brooke.alexander@example.com,Senior Frontend Engineer,Engineering,8,2026-10-08,91,Selected,Referral
+CND-1122,Surya Prakash,surya.prakash@example.com,QA Automation Engineer,Engineering,2,2026-10-09,64,Pending,Naukri
+CND-1123,Caroline West,caroline.west@example.com,Product Manager,Product,11,2026-10-10,84,Shortlisted,LinkedIn
+CND-1124,Mohit Arora,mohit.arora@example.com,Backend Engineer,Engineering,4,2026-10-11,67,Rejected,Company Site
+CND-1125,Tessa Freeman,tessa.freeman@example.com,HR Coordinator,People,3,2026-10-12,75,Shortlisted,Indeed
+CND-1126,Kunal Verma,kunal.verma@example.com,Data Analyst,Analytics,5,2026-10-13,88,Selected,LinkedIn
+CND-1127,Amber Coleman,amber.coleman@example.com,Cloud DevOps Engineer,Infrastructure,7,2026-10-15,79,Shortlisted,Referral
+CND-1128,Raghav Menon,raghav.menon@example.com,Senior Frontend Engineer,Engineering,2,2026-10-16,49,Rejected,Naukri
+CND-1129,Sydney Long,sydney.long@example.com,Backend Engineer,Engineering,6,2026-02-30,78,Pending,LinkedIn
+CND-1130,Tarun Bansal,tarun.bansal@example.com,Product Designer,Design,4,2026-10-18,71,Pending,Company Site
+CND-1131,Leah Stevens,leah.stevens@example.com,Data Analyst,Analytics,3,,66,Rejected,Indeed
+CND-1132,Devansh Shah,devansh.shah@example.com,QA Automation Engineer,Engineering,5,2026-10-19,83,Shortlisted,Naukri
+CND-1133,Mackenzie Ford,mackenzie.ford@example.com,Product Manager,Product,7,2026-10-20,61,Rejected,LinkedIn
+CND-1134,Sameer Ali,sameer.ali@example.com,Backend Engineer,Engineering,9,2026-10-21,92,Selected,Referral
+CND-1135,Paige Harper,paige.harper@example.com,HR Coordinator,People,1,2026-10-22,57,Rejected,Indeed
+CND-1136,Yashwant Rao,,Senior Frontend Engineer,Engineering,5,2026-10-23,80,Shortlisted,LinkedIn
+CND-1137,Kendall Fox,kendall.fox@example.com,Data Analyst,Analytics,4,2026-10-24,76,Pending,Company Site
+CND-1138,Rhea Chakraborty,rhea.chakraborty@example.com,Backend Engineer,Engineering,3,null,54,Rejected,Naukri
+CND-1139,Blake Simmons,blake.simmons@example.com,Cloud DevOps Engineer,Infrastructure,6,2026-10-26,85,Selected,Referral
+CND-1140,Juhi Malhotra,juhi.malhotra@example.com,Product Designer,Design,8,2026-10-27,89,Selected,LinkedIn
+CND-1005,Priya Nair,priya.nair@example.com,Data Analyst,Analytics,2,2026-05-08,79,Shortlisted,LinkedIn
+CND-1022,Vikram Singh,vikram.singh@example.com,Backend Engineer,Engineering,4,2026-06-04,72,pending,LinkedIn
+CND-1047,Joshua Ward,joshua.ward@example.com,Product Manager,Product,6,2026-07-09,67,rejected,Company Site
+CND-1082,Connor Walsh,connor.walsh@example.com,Data Analyst,Analytics,7,2026-08-22,89,Selected,Company Site

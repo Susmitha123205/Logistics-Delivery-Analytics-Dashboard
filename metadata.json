@@ -1,6 +1,6 @@
 {
-  "name": "AI-Powered Logistics & Delivery Analytics Dashboard",
-  "description": "Monitor shipments, validate CSV datasets, analyze delivery performance, shipping costs, and delays, and generate data-grounded AI operational insights.",
+  "name": "TalentPulse — AI-Powered Recruitment Intelligence Platform",
+  "description": "HR analytics platform for CSV data cleaning, applicant tracking, hiring KPI dashboards, interactive visualizations, and data-grounded AI recruitment insights.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

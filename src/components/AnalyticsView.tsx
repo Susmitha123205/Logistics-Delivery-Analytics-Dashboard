@@ -1,467 +1,531 @@
+import React, { useState } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ComposedChart,
   Legend,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
+  Scatter,
+  ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
+  ZAxis,
 } from 'recharts';
-import { Info } from 'lucide-react';
-import type { DatasetAnalytics } from '../types/logistics';
-import { formatAxisCost, formatCurrency } from '../utils/analytics';
+import {
+  DataQualityReport,
+  FilteredAnalytics,
+  MIN_ROLE_SAMPLE_FOR_COMPARISON,
+} from '../types/recruitment';
 import { ChartCard } from './ChartCard';
 
 interface AnalyticsViewProps {
-  analytics: DatasetAnalytics;
+  analytics: FilteredAnalytics;
+  quality: DataQualityReport;
 }
 
-export function AnalyticsView({ analytics }: AnalyticsViewProps) {
+type AnalyticsTab = 'all' | 'pipeline' | 'candidates' | 'channels';
+
+export function AnalyticsView({ analytics, quality }: AnalyticsViewProps) {
+  const [tab, setTab] = useState<AnalyticsTab>('all');
+
   const {
-    cityMetrics,
-    warehouseMetrics,
-    partnerMetrics,
-    monthlyTrends,
-    paymentMetrics,
-    costByDistanceBands,
     kpis,
-    quality,
-    currency,
-    comparison,
+    roleMetrics,
+    departmentMetrics,
+    sourceMetrics,
+    scatterPoints,
+    funnelStages,
+    statusDistribution,
+    monthlyTrends,
+    experienceDistribution,
+    scoreDistribution,
+    scoreByStatus,
   } = analytics;
 
-  const cityCostData = [...cityMetrics]
-    .filter((c) => c.avgShippingCost !== null)
-    .sort((a, b) => (b.avgShippingCost ?? 0) - (a.avgShippingCost ?? 0))
-    .slice(0, 10);
+  const missingRole = quality.missingColumns.includes('Job_Role');
+  const missingStatus = quality.missingColumns.includes('Recruitment_Status');
+  const missingDate = quality.missingColumns.includes('Application_Date');
+  const missingExp = quality.missingColumns.includes('Experience');
+  const missingScore = quality.missingColumns.includes('Screening_Score');
+  const missingDept = quality.missingColumns.includes('Department');
+  const missingSource = quality.missingColumns.includes('Source');
 
-  const summaryKpis = [
-    {
-      label: 'Total orders',
-      value: kpis.totalOrders.toLocaleString(),
-      detail: `${quality.totalRows} rows − ${quality.duplicateRowCount} duplicate(s)`,
-      color: 'text-slate-900',
-    },
-    {
-      label: 'Delivered orders',
-      value: kpis.deliveredOrders !== null ? kpis.deliveredOrders.toLocaleString() : 'Unavailable',
-      detail:
-        kpis.deliveredOrders !== null && kpis.totalOrders > 0
-          ? `${kpis.deliveredOrders}/${kpis.totalOrders} (${((kpis.deliveredOrders / kpis.totalOrders) * 100).toFixed(1)}%)`
-          : 'Requires Delivery_Status',
-      color: kpis.deliveredOrders !== null ? 'text-emerald-700' : 'text-slate-400',
-    },
-    {
-      label: 'Delayed orders',
-      value: kpis.delayedOrders !== null ? kpis.delayedOrders.toLocaleString() : 'Unavailable',
-      detail:
-        kpis.delayedOrders !== null && kpis.totalOrders > 0
-          ? `${kpis.delayedOrders}/${kpis.totalOrders} (${((kpis.delayedOrders / kpis.totalOrders) * 100).toFixed(1)}%)`
-          : 'Requires Delivery_Status',
-      color: kpis.delayedOrders !== null && kpis.delayedOrders > 0 ? 'text-red-700' : 'text-slate-900',
-    },
-    {
-      label: 'On-time delivery',
-      value: kpis.onTimeDeliveryPct !== null ? `${kpis.onTimeDeliveryPct.toFixed(1)}%` : 'Unavailable',
-      detail:
-        kpis.onTimeSampleSize > 0
-          ? `${kpis.onTimeCount}/${kpis.onTimeSampleSize} valid date pairs`
-          : 'Requires Expected & Actual dates',
-      color: kpis.onTimeDeliveryPct !== null ? 'text-brand-700' : 'text-slate-400',
-    },
-    {
-      label: 'Avg delivery time',
-      value: kpis.avgDeliveryDays !== null ? `${kpis.avgDeliveryDays.toFixed(2)} days` : 'Unavailable',
-      detail: kpis.hasDeliveryTimeData
-        ? `${kpis.deliveryTimeSampleSize} valid date pairs`
-        : 'Requires Order & Delivery dates',
-      color: kpis.avgDeliveryDays !== null ? 'text-slate-900' : 'text-slate-400',
-    },
-  ];
+  const selectionByRoleData = [...roleMetrics].sort((a, b) => a.selectionRate - b.selectionRate);
 
-  const costUnitSubtitle = currency.code ? currency.label : 'Currency unspecified in dataset';
+  const showPipeline = tab === 'all' || tab === 'pipeline';
+  const showCandidates = tab === 'all' || tab === 'candidates';
+  const showChannels = tab === 'all' || tab === 'channels';
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-          Operational &amp; cost analytics
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1 tabular-nums">
-          Dynamic metrics for <span className="font-mono text-slate-700">{quality.filename}</span>
-          <span aria-hidden="true"> · </span>
-          {quality.uniqueRows.toLocaleString()} unique orders
-          <span aria-hidden="true"> · </span>
-          {currency.label}
-          <span aria-hidden="true"> · </span>
-          {quality.isSample ? 'Sample dataset' : 'Uploaded dataset'}
-        </p>
+      {/* Top Colorful Metric Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-gradient-to-br from-white to-slate-50 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-1">
+          <div className="h-1.5 bg-gradient-to-r from-slate-900 to-slate-600" aria-hidden="true" />
+          <div className="p-4">
+            <div className="text-xs text-slate-500">Filtered Applicants</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+              {kpis.totalApplicants.toLocaleString()}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">Across {roleMetrics.length} active role(s)</div>
+          </div>
+        </div>
+        <div className="bg-gradient-to-br from-white to-brand-50/80 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-2">
+          <div className="h-1.5 accent-gradient-bg" aria-hidden="true" />
+          <div className="p-4">
+            <div className="text-xs text-slate-500">Overall Selection Rate</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-brand-700 mt-1">
+              {kpis.overallSelectionRate !== null ? `${kpis.overallSelectionRate.toFixed(1)}%` : 'Unavailable'}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              {kpis.hasStatusData ? `${kpis.selectedCandidates} / ${kpis.totalApplicants} selected` : 'Missing status'}
+            </div>
+          </div>
+        </div>
+        <div className="bg-gradient-to-br from-white to-emerald-50/70 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-3">
+          <div className="h-1.5 bg-gradient-to-r from-emerald-600 to-teal-500" aria-hidden="true" />
+          <div className="p-4">
+            <div className="text-xs text-slate-500">Avg Screening Score</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-emerald-700 mt-1">
+              {kpis.avgScreeningScore !== null ? kpis.avgScreeningScore.toFixed(1) : 'Unavailable'}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              {kpis.scoreSampleSize > 0 ? `n = ${kpis.scoreSampleSize} valid scores` : 'No valid scores'}
+            </div>
+          </div>
+        </div>
+        <div className="bg-gradient-to-br from-white to-amber-50/70 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-4">
+          <div className="h-1.5 bg-gradient-to-r from-amber-500 to-orange-500" aria-hidden="true" />
+          <div className="p-4">
+            <div className="text-xs text-slate-500">Avg Experience</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-amber-700 mt-1">
+              {kpis.avgExperienceYears !== null ? `${kpis.avgExperienceYears.toFixed(1)} yrs` : 'Unavailable'}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              {kpis.experienceSampleSize > 0 ? `n = ${kpis.experienceSampleSize} valid rows` : 'No valid entries'}
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Analytics KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-        {summaryKpis.map((item) => (
-          <div
-            key={item.label}
-            className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-1.5"
-          >
-            <span className="text-xs font-medium text-slate-500">{item.label}</span>
-            <span
-              className={`font-mono font-semibold tracking-tight tabular-nums ${
-                item.value === 'Unavailable' ? 'text-base text-slate-400' : `text-xl ${item.color}`
+      {/* Interactive Analytics View Lens Tabs */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div className="inline-flex items-center p-1 bg-white border border-slate-200 rounded-xl shadow-xs overflow-x-auto" role="tablist">
+          {[
+            { id: 'all' as const, label: 'All charts' },
+            { id: 'pipeline' as const, label: 'Pipeline & roles' },
+            { id: 'candidates' as const, label: 'Candidates & scores' },
+            { id: 'channels' as const, label: 'Departments & sources' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => setTab(item.id)}
+              className={`px-4 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap ${
+                tab === item.id
+                  ? 'accent-gradient-bg accent-shadow text-white'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
               }`}
             >
-              {item.value}
-            </span>
-            <span className="text-[11px] text-slate-500">{item.detail}</span>
-          </div>
-        ))}
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Status distinction line */}
-      {kpis.hasStatusData && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 tabular-nums">
-          <span className="font-medium text-slate-900">Status breakdown ({kpis.totalOrders} total):</span>
-          <span className="text-emerald-700 font-medium">{kpis.deliveredOrders} Delivered</span>
-          <span className="text-red-700 font-medium">{kpis.delayedOrders} Delayed</span>
-          <span className="text-amber-700 font-medium">{kpis.pendingOrders} Pending</span>
-          <span className="text-slate-600 font-medium">{kpis.cancelledOrders} Cancelled</span>
-          {(kpis.otherOrUnknownOrders ?? 0) > 0 && (
-            <span className="text-slate-500">{kpis.otherOrUnknownOrders} Other/Unknown</span>
-          )}
+      <div key={tab} className="space-y-6 anim-page">
+
+      {/* PIPELINE & ROLES */}
+      {showPipeline && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-stretch">
+            <ChartCard
+              title="Applications by Job Role"
+              subtitle="Total volume broken down by recruitment outcome"
+              className="xl:col-span-2"
+              unavailableReason={
+                missingRole
+                  ? 'Job_Role column is missing from this dataset.'
+                  : roleMetrics.length === 0
+                  ? 'No applicants match the active filters.'
+                  : undefined
+              }
+            >
+              <div className="h-[320px] w-full">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart data={roleMetrics} layout="vertical" margin={{ top: 4, right: 16, left: 8, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+                    <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                    <YAxis type="category" dataKey="role" width={155} tick={{ fontSize: 11, fill: '#334155' }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
+                    <Bar dataKey="selected" stackId="a" name="Selected" fill="#047857" />
+                    <Bar dataKey="shortlisted" stackId="a" name="Shortlisted" fill="#1D4ED8" />
+                    <Bar dataKey="pending" stackId="a" name="Pending" fill="#D97706" />
+                    <Bar dataKey="rejected" stackId="a" name="Rejected" fill="#DC2626" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+
+            <ChartCard
+              title="Recruitment Status Distribution"
+              subtitle="Candidate share across hiring stages"
+              unavailableReason={
+                missingStatus
+                  ? 'Recruitment_Status column is missing from this dataset.'
+                  : statusDistribution.length === 0 || kpis.totalApplicants === 0
+                  ? 'No applicants match the active filters.'
+                  : undefined
+              }
+            >
+              <div className="h-[220px] w-full">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <PieChart>
+                    <Pie data={statusDistribution} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius={56} outerRadius={84} paddingAngle={2}>
+                      {statusDistribution.map((entry) => (
+                        <Cell key={entry.status} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(v: unknown, n: unknown) => [`${v} candidates`, String(n)]}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                {statusDistribution.map((item) => (
+                  <div key={item.status} className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 text-slate-700 font-medium">
+                      <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                      {item.status}
+                    </span>
+                    <span className="font-mono tabular-nums text-slate-900">
+                      {item.count} <span className="text-slate-500">({item.percentage.toFixed(1)}%)</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </ChartCard>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+            <ChartCard
+              title="Monthly Application Trends"
+              subtitle="Applications submitted and outcomes by month"
+              unavailableReason={
+                missingDate
+                  ? 'Application_Date column is missing from this dataset.'
+                  : monthlyTrends.length === 0
+                  ? 'No valid dated applications match the active filters.'
+                  : undefined
+              }
+            >
+              <div className="h-[290px] w-full">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <LineChart data={monthlyTrends} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} width={34} />
+                    <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
+                    <Line type="monotone" dataKey="total" name="Total" stroke="#0F172A" strokeWidth={2.5} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="selected" name="Selected" stroke="#047857" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="shortlisted" name="Shortlisted" stroke="#1D4ED8" strokeWidth={2} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="pending" name="Pending" stroke="#D97706" strokeWidth={1.75} strokeDasharray="4 4" dot={{ r: 2.5 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+
+            <ChartCard
+              title="Selection Rate by Job Role"
+              subtitle={`Selected ÷ Total role applicants (n < ${MIN_ROLE_SAMPLE_FOR_COMPARISON} shown in slate)`}
+              unavailableReason={
+                missingRole || missingStatus
+                  ? 'Requires both Job_Role and Recruitment_Status columns.'
+                  : selectionByRoleData.length === 0
+                  ? 'No applicants match the active filters.'
+                  : undefined
+              }
+            >
+              <div className="h-[290px] w-full">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart data={selectionByRoleData} layout="vertical" margin={{ top: 4, right: 24, left: 8, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                    <YAxis type="category" dataKey="role" width={155} tick={{ fontSize: 11, fill: '#334155' }} axisLine={false} tickLine={false} />
+                    <Tooltip
+                      formatter={(v: unknown, _name: unknown, item: { payload?: { selected: number; total: number; reliableComparison: boolean } }) => {
+                        const p = item?.payload;
+                        return [
+                          `${Number(v).toFixed(1)}% (${p?.selected ?? 0}/${p?.total ?? 0}${p && !p.reliableComparison ? ', low sample' : ''})`,
+                          'Selection Rate',
+                        ];
+                      }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }}
+                    />
+                    <Bar dataKey="selectionRate" name="Selection Rate %" radius={[0, 4, 4, 0]}>
+                      {selectionByRoleData.map((entry) => (
+                        <Cell key={entry.role} fill={entry.reliableComparison ? '#1D4ED8' : '#94A3B8'} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+          </div>
         </div>
       )}
 
-      {/* Monthly Delivery Trends */}
-      <ChartCard
-        title="Monthly delivery trends"
-        subtitle="Total, delivered, delayed, and pending order volume grouped by Order_Date month"
-        unavailableReason={
-          monthlyTrends.length === 0
-            ? 'Monthly delivery trends require valid dates in the Order_Date column.'
-            : undefined
-        }
-        missingColumns={monthlyTrends.length === 0 ? ['Order_Date'] : undefined}
-      >
-        <div className="h-[270px] w-full min-w-0">
-          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <LineChart data={monthlyTrends} margin={{ top: 8, right: 16, left: -12, bottom: 4 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="monthLabel" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-              <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: 8, color: '#f8fafc', fontSize: 12 }}
-              />
-              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
-              <Line type="monotone" dataKey="total" name="Total orders" stroke="#1d4ed8" strokeWidth={2.5} dot={{ r: 3.5 }} activeDot={{ r: 5 }} />
-              <Line type="monotone" dataKey="delivered" name="Delivered" stroke="#047857" strokeWidth={2} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="delayed" name="Delayed" stroke="#dc2626" strokeWidth={2} dot={{ r: 3 }} />
-            </LineChart>
-          </ResponsiveContainer>
+      {/* CANDIDATES & SCORES */}
+      {showCandidates && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+            <ChartCard
+              title="Candidate Experience Distribution"
+              subtitle="Applicant volume and status across experience bands"
+              unavailableReason={
+                missingExp
+                  ? 'Experience column is missing from this dataset.'
+                  : experienceDistribution.length === 0
+                  ? 'No valid experience entries match the active filters.'
+                  : undefined
+              }
+            >
+              <div className="h-[290px] w-full">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart data={experienceDistribution} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                    <XAxis dataKey="band" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} width={34} />
+                    <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
+                    <Bar dataKey="selected" stackId="e" name="Selected" fill="#047857" />
+                    <Bar dataKey="shortlisted" stackId="e" name="Shortlisted" fill="#1D4ED8" />
+                    <Bar dataKey="pending" stackId="e" name="Pending" fill="#D97706" />
+                    <Bar dataKey="rejected" stackId="e" name="Rejected" fill="#DC2626" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartCard>
+
+            <ChartCard
+              title="Screening Score Analysis"
+              subtitle="Applicant count by score band and average score by outcome"
+              unavailableReason={
+                missingScore
+                  ? 'Screening_Score column is missing from this dataset.'
+                  : kpis.scoreSampleSize === 0
+                  ? 'No valid screening scores (0–100) match the active filters.'
+                  : undefined
+              }
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="h-[250px] w-full">
+                  <div className="text-xs font-medium text-slate-600 mb-2">Distribution by score band</div>
+                  <ResponsiveContainer width="100%" height="90%" minWidth={0}>
+                    <BarChart data={scoreDistribution} margin={{ top: 4, right: 8, left: 0, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                      <XAxis dataKey="band" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} width={28} />
+                      <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }} />
+                      <Bar dataKey="total" name="Applicants" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="h-[250px] w-full">
+                  <div className="text-xs font-medium text-slate-600 mb-2">Avg score by status</div>
+                  <ResponsiveContainer width="100%" height="90%" minWidth={0}>
+                    <BarChart data={scoreByStatus} margin={{ top: 4, right: 8, left: 0, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                      <XAxis dataKey="status" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} width={30} />
+                      <Tooltip
+                        formatter={(v: unknown, _n: unknown, item: { payload?: { count: number } }) => [
+                          `${Number(v).toFixed(1)} / 100 (n = ${item?.payload?.count ?? 0})`,
+                          'Average Score',
+                        ]}
+                        contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }}
+                      />
+                      <Bar dataKey="avgScore" name="Avg Score" radius={[4, 4, 0, 0]}>
+                        {scoreByStatus.map((s) => (
+                          <Cell key={s.status} fill={s.color} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </ChartCard>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-stretch">
+            <ChartCard
+              title="Experience vs Screening Score"
+              subtitle="Each point represents one candidate colored by recruitment outcome"
+              className="xl:col-span-2"
+              unavailableReason={
+                missingExp || missingScore || scatterPoints.length === 0
+                  ? 'Requires valid Experience and Screening_Score values.'
+                  : undefined
+              }
+            >
+              <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <ScatterChart margin={{ top: 10, right: 16, left: 0, bottom: 8 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis
+                      type="number"
+                      dataKey="experience"
+                      name="Experience"
+                      unit=" yrs"
+                      tick={{ fontSize: 11, fill: '#475569' }}
+                    />
+                    <YAxis
+                      type="number"
+                      dataKey="score"
+                      name="Score"
+                      domain={[30, 100]}
+                      tick={{ fontSize: 11, fill: '#475569' }}
+                      width={34}
+                    />
+                    <ZAxis range={[45, 45]} />
+                    <Tooltip
+                      cursor={{ strokeDasharray: '3 3' }}
+                      content={({ payload }) => {
+                        const pt = payload?.[0]?.payload as
+                          | { candidateId: string; name: string; role: string; experience: number; score: number; status: string }
+                          | undefined;
+                        if (!pt) return null;
+                        return (
+                          <div className="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs shadow-sm space-y-0.5">
+                            <div className="font-semibold text-slate-900">{pt.name} ({pt.candidateId})</div>
+                            <div className="text-slate-600">{pt.role}</div>
+                            <div className="font-mono tabular-nums text-slate-800">
+                              {pt.experience} yrs · Score {pt.score} · {pt.status}
+                            </div>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Scatter data={scatterPoints} name="Candidates">
+                      {scatterPoints.map((pt, i) => (
+                        <Cell key={`${pt.candidateId}-${i}`} fill={pt.color} fillOpacity={0.85} />
+                      ))}
+                    </Scatter>
+                  </ScatterChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100 text-xs text-slate-600">
+                {[
+                  { label: 'Selected', color: '#047857' },
+                  { label: 'Shortlisted', color: '#1D4ED8' },
+                  { label: 'Pending', color: '#D97706' },
+                  { label: 'Rejected', color: '#DC2626' },
+                ].map((l) => (
+                  <span key={l.label} className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: l.color }} aria-hidden="true" />
+                    {l.label}
+                  </span>
+                ))}
+              </div>
+            </ChartCard>
+
+            <ChartCard title="Hiring Funnel Conversion" subtitle="Stage-by-stage progression in active view">
+              <div className="space-y-4 pt-2">
+                {funnelStages.map((stage) => (
+                  <div key={stage.label} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-800">{stage.label}</span>
+                      <span className="font-mono tabular-nums text-slate-900 font-semibold">
+                        {stage.count} ({stage.sharePct.toFixed(1)}%)
+                      </span>
+                    </div>
+                    <div className="h-3 bg-slate-100 rounded-md overflow-hidden">
+                      <div
+                        className="h-full rounded-md transition-all duration-300"
+                        style={{
+                          width: `${Math.max(stage.count > 0 ? 4 : 0, stage.sharePct)}%`,
+                          backgroundColor: stage.color,
+                        }}
+                      />
+                    </div>
+                    <div className="text-[11px] text-slate-500">{stage.note}</div>
+                  </div>
+                ))}
+              </div>
+            </ChartCard>
+          </div>
         </div>
-      </ChartCard>
+      )}
 
-      {/* City-wise + Partner performance */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <ChartCard
-          title="City-wise delivery performance"
-          subtitle={
-            comparison.missingCityOrders > 0
-              ? `Delivered, delayed, pending & cancelled · ${comparison.missingCityOrders} orders missing Customer_City`
-              : 'Delivered, delayed, pending, and cancelled shipments by Customer_City'
-          }
-          unavailableReason={cityMetrics.length === 0 ? 'Requires Customer_City column.' : undefined}
-          missingColumns={cityMetrics.length === 0 ? ['Customer_City'] : undefined}
-        >
-          {!comparison.hasReliableCityComparison && cityMetrics.length > 0 && (
-            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-              {comparison.cityComparisonNote}
-            </p>
-          )}
-          <div className="h-[300px] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <BarChart data={cityMetrics.slice(0, 10)} margin={{ top: 8, right: 12, left: -14, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="city" tick={{ fill: '#475569', fontSize: 11 }} angle={-25} textAnchor="end" interval={0} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: 8, color: '#f8fafc', fontSize: 12 }} />
-                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-                <Bar dataKey="delivered" name="Delivered" stackId="a" fill="#047857" />
-                <Bar dataKey="delayed" name="Delayed" stackId="a" fill="#dc2626" />
-                <Bar dataKey="pending" name="Pending" stackId="a" fill="#d97706" />
-                <Bar dataKey="cancelled" name="Cancelled" stackId="a" fill="#64748b" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-
-        <ChartCard
-          title="Delivery partner performance"
-          subtitle="Date-verified on-time rate (%) vs average delivery days per carrier"
-          unavailableReason={partnerMetrics.length === 0 ? 'Requires Delivery_Partner column.' : undefined}
-          missingColumns={partnerMetrics.length === 0 ? ['Delivery_Partner'] : undefined}
-        >
-          {(!comparison.hasReliablePartnerComparison || !comparison.topOnTimePartner) && partnerMetrics.length > 0 && (
-            <div className="flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-3">
-              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                {!comparison.topOnTimePartner ? comparison.topPartnerMessage : comparison.partnerComparisonNote}
-              </span>
+      {/* DEPARTMENTS & SOURCES */}
+      {showChannels && (
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+          <ChartCard
+            title="Applications & Selection by Source"
+            subtitle="Channel volume (bars) vs selection rate % (line)"
+            unavailableReason={
+              missingSource || sourceMetrics.length === 0
+                ? 'Source column is missing or no applicants match the active filters.'
+                : undefined
+            }
+          >
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <ComposedChart data={sourceMetrics} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="source" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                  <YAxis yAxisId="left" allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} width={32} />
+                  <YAxis yAxisId="right" orientation="right" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} width={40} />
+                  <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
+                  <Bar yAxisId="left" dataKey="total" name="Applicants" fill="#0F172A" radius={[4, 4, 0, 0]} />
+                  <Bar yAxisId="left" dataKey="selected" name="Selected" fill="#047857" radius={[4, 4, 0, 0]} />
+                  <Line yAxisId="right" type="monotone" dataKey="selectionRate" name="Selection Rate %" stroke="#1D4ED8" strokeWidth={2.5} dot={{ r: 3.5 }} />
+                </ComposedChart>
+              </ResponsiveContainer>
             </div>
-          )}
-          <div className="h-[300px] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <ComposedChart data={partnerMetrics} margin={{ top: 8, right: 12, left: -10, bottom: 16 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="partner" tick={{ fill: '#475569', fontSize: 11 }} angle={-15} textAnchor="end" interval={0} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-                <YAxis yAxisId="left" domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis yAxisId="right" orientation="right" tickFormatter={(v) => `${v}d`} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: 8, color: '#f8fafc', fontSize: 12 }} />
-                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
-                <Bar yAxisId="left" dataKey="onTimeRate" name="On-time rate (%)" fill="#1d4ed8" radius={[4, 4, 0, 0]} maxBarSize={42} />
-                <Line yAxisId="right" type="monotone" dataKey="avgDeliveryDays" name="Avg days" stroke="#0f172a" strokeWidth={2.5} dot={{ r: 4 }} connectNulls />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-      </div>
+          </ChartCard>
 
-      {/* Warehouse + Shipping Cost */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <ChartCard
-          title="Warehouse-wise order performance"
-          subtitle={
-            comparison.missingWarehouseOrders > 0
-              ? `Total vs delayed · ${comparison.missingWarehouseOrders} orders missing Warehouse`
-              : 'Shipment volume and delayed orders across fulfillment hubs'
-          }
-          unavailableReason={warehouseMetrics.length === 0 ? 'Requires Warehouse column.' : undefined}
-          missingColumns={warehouseMetrics.length === 0 ? ['Warehouse'] : undefined}
-        >
-          <div className="h-[290px] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <BarChart data={warehouseMetrics} margin={{ top: 8, right: 12, left: -12, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="warehouse" tick={{ fill: '#475569', fontSize: 11 }} angle={-18} textAnchor="end" interval={0} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: 8, color: '#f8fafc', fontSize: 12 }} />
-                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-                <Bar dataKey="total" name="Total orders" fill="#1e3a5f" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="delayed" name="Delayed orders" fill="#dc2626" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-
-        <ChartCard
-          title="Shipping cost analysis by city"
-          subtitle={
-            kpis.avgCostPerKm !== null
-              ? `Average shipping cost per city · Network avg ${formatCurrency(kpis.avgCostPerKm, currency)}/km · ${costUnitSubtitle}`
-              : `Average shipping cost per city · ${costUnitSubtitle}`
-          }
-          unavailableReason={
-            !kpis.hasCostData || cityCostData.length === 0
-              ? 'Requires both Customer_City and Shipping_Cost columns with valid numeric values.'
-              : undefined
-          }
-          missingColumns={
-            !kpis.hasCostData || cityCostData.length === 0
-              ? [
-                  ...(!kpis.hasCostData ? ['Shipping_Cost'] : []),
-                  ...(cityMetrics.length === 0 ? ['Customer_City'] : []),
-                ]
-              : undefined
-          }
-        >
-          <div className="h-[290px] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <BarChart data={cityCostData} margin={{ top: 8, right: 12, left: -4, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="city" tick={{ fill: '#475569', fontSize: 11 }} angle={-25} textAnchor="end" interval={0} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-                <YAxis tickFormatter={(v) => formatAxisCost(Number(v), currency)} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  formatter={(v: unknown) => [
-                    `${formatCurrency(Number(v), currency)}${currency.code ? '' : ' (unspecified)'}`,
-                    'Avg cost',
-                  ]}
-                  contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: 8, color: '#f8fafc', fontSize: 12 }}
-                />
-                <Bar dataKey="avgShippingCost" name="Avg shipping cost" fill="#2563eb" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-      </div>
-
-      {/* Monthly Cost Trend + Distance Bands */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <ChartCard
-          title="Monthly shipping spend trend"
-          subtitle={`Total freight spend by Order_Date month · ${costUnitSubtitle}`}
-          unavailableReason={
-            monthlyTrends.length === 0 || !kpis.hasCostData
-              ? 'Requires both Order_Date and Shipping_Cost columns.'
-              : undefined
-          }
-          missingColumns={
-            monthlyTrends.length === 0 || !kpis.hasCostData
-              ? [
-                  ...(monthlyTrends.length === 0 ? ['Order_Date'] : []),
-                  ...(!kpis.hasCostData ? ['Shipping_Cost'] : []),
-                ]
-              : undefined
-          }
-        >
-          <div className="h-[250px] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <LineChart data={monthlyTrends} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="monthLabel" tick={{ fill: '#64748b', fontSize: 12 }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-                <YAxis tickFormatter={(v) => formatAxisCost(Number(v), currency)} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  formatter={(v: unknown) => [
-                    `${formatCurrency(Number(v), currency)}${currency.code ? '' : ' (unspecified)'}`,
-                    'Total spend',
-                  ]}
-                  contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: 8, color: '#f8fafc', fontSize: 12 }}
-                />
-                <Line type="monotone" dataKey="totalShippingCost" name="Total spend" stroke="#1e3a5f" strokeWidth={2.5} dot={{ r: 3.5 }} connectNulls />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-
-        <ChartCard
-          title="Shipping cost by distance band"
-          subtitle={`Average cost vs Distance_KM · ${costUnitSubtitle}`}
-          unavailableReason={
-            costByDistanceBands.length === 0
-              ? 'Requires both Distance_KM and Shipping_Cost columns.'
-              : undefined
-          }
-          missingColumns={
-            costByDistanceBands.length === 0 ? ['Distance_KM', 'Shipping_Cost'] : undefined
-          }
-        >
-          <div className="h-[250px] w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <BarChart data={costByDistanceBands} margin={{ top: 8, right: 12, left: -4, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="band" tick={{ fill: '#475569', fontSize: 12 }} axisLine={{ stroke: '#cbd5e1' }} tickLine={false} />
-                <YAxis tickFormatter={(v) => formatAxisCost(Number(v), currency)} tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip
-                  formatter={(v: unknown) => [
-                    `${formatCurrency(Number(v), currency)}${currency.code ? '' : ' (unspecified)'}`,
-                    'Avg cost',
-                  ]}
-                  contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: 8, color: '#f8fafc', fontSize: 12 }}
-                />
-                <Bar dataKey="avgCost" name="Avg shipping cost" fill="#0d9488" radius={[4, 4, 0, 0]} maxBarSize={56} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </ChartCard>
-      </div>
-
-      {/* Partner & Payment summary tables */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <ChartCard
-          className="xl:col-span-2"
-          title="Delivery partner scorecard"
-          subtitle={`Rank requires on-time > 0% and ≥${comparison.minOrdersForComparison} valid Expected/Actual date pairs · ${costUnitSubtitle}`}
-          unavailableReason={
-            partnerMetrics.length === 0 ? 'Requires Delivery_Partner column.' : undefined
-          }
-        >
-          <div className="overflow-x-auto -mx-5 sm:-mx-6 px-5 sm:px-6">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 font-medium">
-                  <th className="py-2 pr-3">Rank</th>
-                  <th className="py-2 px-3">Partner</th>
-                  <th className="py-2 px-2 text-right">Orders</th>
-                  <th className="py-2 px-2 text-right">Del / Dly / Pnd / Cnl</th>
-                  <th className="py-2 px-2 text-right">On-time (n)</th>
-                  <th className="py-2 px-2 text-right">Avg days</th>
-                  <th className="py-2 pl-2 text-right">Avg cost</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {partnerMetrics.map((p) => (
-                  <tr key={p.partner} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 pr-3 font-mono text-slate-500 whitespace-nowrap">
-                      {p.rank !== null ? `#${p.rank}` : '—'}
-                    </td>
-                    <td className="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap">
-                      {p.partner}
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono text-slate-700 tabular-nums">{p.total}</td>
-                    <td className="py-2.5 px-2 text-right font-mono text-slate-600 tabular-nums whitespace-nowrap">
-                      {p.delivered}/{p.delayed}/{p.pending}/{p.cancelled}
-                    </td>
-                    <td className={`py-2.5 px-2 text-right font-mono tabular-nums whitespace-nowrap ${
-                      p.onTimeRate === null ? 'text-slate-400' : p.onTimeRate === 0 ? 'text-red-700' : 'text-emerald-700'
-                    }`}>
-                      {p.onTimeRate !== null
-                        ? `${p.onTimeRate}% (${p.onTimeCount}/${p.onTimeSampleSize})`
-                        : '—'}
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono text-slate-700 tabular-nums">
-                      {p.avgDeliveryDays !== null ? `${p.avgDeliveryDays}d` : '—'}
-                    </td>
-                    <td className="py-2.5 pl-2 text-right font-mono text-slate-900 tabular-nums">
-                      {p.avgShippingCost !== null ? formatCurrency(p.avgShippingCost, currency) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {comparison.missingPartnerOrders > 0 && (
-            <p className="text-[11px] text-slate-500 mt-3">
-              {comparison.missingPartnerOrders} unique order(s) have missing Delivery_Partner and are excluded from this table.
-            </p>
-          )}
-        </ChartCard>
-
-        <ChartCard
-          title="Payment mode breakdown"
-          subtitle={`Orders & delay rate by Payment_Mode · ${costUnitSubtitle}`}
-          unavailableReason={paymentMetrics.length === 0 ? 'Requires Payment_Mode column.' : undefined}
-          missingColumns={paymentMetrics.length === 0 ? ['Payment_Mode'] : undefined}
-        >
-          <div className="overflow-x-auto -mx-5 sm:-mx-6 px-5 sm:px-6">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 font-medium">
-                  <th className="py-2 pr-3">Mode</th>
-                  <th className="py-2 px-2 text-right">Orders</th>
-                  <th className="py-2 px-2 text-right">Delay %</th>
-                  <th className="py-2 pl-2 text-right">Avg cost</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {paymentMetrics.map((pm) => (
-                  <tr key={pm.mode} className="hover:bg-slate-50/70">
-                    <td className="py-2.5 pr-3 font-medium text-slate-900">{pm.mode}</td>
-                    <td className="py-2.5 px-2 text-right font-mono text-slate-700 tabular-nums">{pm.total}</td>
-                    <td className="py-2.5 px-2 text-right font-mono text-slate-700 tabular-nums">
-                      {pm.delayRate !== null ? `${pm.delayRate}%` : '—'}
-                    </td>
-                    <td className="py-2.5 pl-2 text-right font-mono text-slate-900 tabular-nums">
-                      {pm.avgShippingCost !== null ? formatCurrency(pm.avgShippingCost, currency) : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ChartCard>
+          <ChartCard
+            title="Applications by Department"
+            subtitle="Hiring demand and outcomes across organizational teams"
+            unavailableReason={
+              missingDept || departmentMetrics.length === 0
+                ? 'Department column is missing or no applicants match the active filters.'
+                : undefined
+            }
+          >
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <BarChart data={departmentMetrics} margin={{ top: 10, right: 16, left: 0, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis dataKey="department" tick={{ fontSize: 11, fill: '#475569' }} axisLine={{ stroke: '#CBD5E1' }} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} width={32} />
+                  <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#CBD5E1', borderRadius: '8px', fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '6px' }} />
+                  <Bar dataKey="selected" stackId="d" name="Selected" fill="#047857" />
+                  <Bar dataKey="shortlisted" stackId="d" name="Shortlisted" fill="#1D4ED8" />
+                  <Bar dataKey="pending" stackId="d" name="Pending" fill="#D97706" />
+                  <Bar dataKey="rejected" stackId="d" name="Rejected" fill="#DC2626" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </ChartCard>
+        </div>
+      )}
       </div>
     </div>
   );

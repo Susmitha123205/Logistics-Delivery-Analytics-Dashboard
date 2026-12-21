@@ -1,351 +1,313 @@
-import React, { useMemo, useState } from 'react';
-import { AlertCircle, Info, RefreshCw, Send, Sparkles } from 'lucide-react';
-import type { AIInsightResponse, DatasetAnalytics } from '../types/logistics';
-import { buildSummaryPayloadForAI } from '../utils/analytics';
+import React, { useState } from 'react';
+import { Loader2, Send, Sparkles } from 'lucide-react';
+import {
+  DataQualityReport,
+  FilterState,
+  FilteredAnalytics,
+  RecruitmentInsights,
+} from '../types/recruitment';
+import { buildRecruitmentSummaryForAI } from '../utils/recruitmentAnalytics';
 
 interface AIInsightsViewProps {
-  analytics: DatasetAnalytics;
-  cachedInsights: AIInsightResponse | null;
-  cachedAt: string | null;
-  onInsightsGenerated: (insights: AIInsightResponse, generatedAt: string) => void;
+  analytics: FilteredAnalytics;
+  quality: DataQualityReport;
+  filters: FilterState;
 }
 
-export function AIInsightsView({
-  analytics,
-  cachedInsights,
-  cachedAt,
-  onInsightsGenerated,
-}: AIInsightsViewProps) {
+interface QaItem {
+  question: string;
+  answer: string;
+}
+
+const SUGGESTED_QUESTIONS = [
+  'Which job role has the lowest selection rate with a reliable sample size?',
+  'How do average screening scores compare between Selected and Rejected candidates?',
+  'Where is the largest pending backlog right now?',
+];
+
+export function AIInsightsView({ analytics, quality, filters }: AIInsightsViewProps) {
+  const [insights, setInsights] = useState<RecruitmentInsights | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [question, setQuestion] = useState('');
-  const [qaHistory, setQaHistory] = useState<Array<{ q: string; a: string }>>([]);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
+  const [qaHistory, setQaHistory] = useState<QaItem[]>([]);
 
-  const summaryPayload = useMemo(() => buildSummaryPayloadForAI(analytics), [analytics]);
-  const { comparison, currency, kpiDefinitions, kpis, quality } = analytics;
+  const activeFilterCount = Object.values(filters).filter((v) => v && v !== 'ALL').length;
 
   const generateInsights = async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/insights', {
+      const summary = buildRecruitmentSummaryForAI(analytics, quality, filters);
+      const res = await fetch('/api/insights', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ summary: summaryPayload }),
+        body: JSON.stringify({ summary }),
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || `Request failed with status ${response.status}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || 'Failed to generate AI insights.');
+        return;
       }
-      onInsightsGenerated(data.insights, data.generatedAt);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to generate AI insights right now.');
+      setInsights(data.insights);
+      setGeneratedAt(data.generatedAt);
+    } catch {
+      setError('Unable to reach the insights server. Please verify the app server is running.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleAsk = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = question.trim();
+  const askQuestion = async (promptText: string) => {
+    const trimmed = promptText.trim();
     if (!trimmed) return;
     setAsking(true);
     setAskError(null);
     try {
-      const response = await fetch('/api/insights/ask', {
+      const summary = buildRecruitmentSummaryForAI(analytics, quality, filters);
+      const res = await fetch('/api/insights/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ summary: summaryPayload, question: trimmed }),
+        body: JSON.stringify({ summary, question: trimmed }),
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || `Request failed with status ${response.status}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setAskError(data?.error || 'Failed to answer question.');
+        return;
       }
-      setQaHistory((prev) => [{ q: trimmed, a: data.answer }, ...prev]);
+      setQaHistory((prev) => [{ question: trimmed, answer: data.answer }, ...prev]);
       setQuestion('');
-    } catch (err) {
-      setAskError(err instanceof Error ? err.message : 'Unable to answer question right now.');
+    } catch {
+      setAskError('Unable to reach the insights server.');
     } finally {
       setAsking(false);
     }
   };
 
-  const hasReliabilityWarnings =
-    !comparison.hasReliablePartnerComparison ||
-    !comparison.hasReliableCityComparison ||
-    !comparison.topOnTimePartner ||
-    currency.source === 'unspecified' ||
-    kpis.onTimeSampleSize === 0;
-
   return (
-    <div className="space-y-6 max-w-5xl">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            AI-powered operational insights
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Strictly grounded in calculated metrics for{' '}
-            <span className="font-mono text-slate-700">{quality.filename}</span>
-            <span aria-hidden="true"> · </span>
-            {currency.label}
+    <div className="space-y-6">
+      <section className="hero-gradient-bg bg-grid-subtle text-white rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-lg anim-card">
+        <div className="space-y-1.5 max-w-2xl">
+          <h2 className="text-lg font-bold tracking-tight text-white">
+            Automated Recruitment Insights
+          </h2>
+          <p className="text-xs text-white/80 leading-relaxed">
+            Insights are generated on the server strictly from your currently filtered metrics (
+            <span className="font-mono tabular-nums font-semibold text-white">
+              {analytics.kpis.totalApplicants}
+            </span>{' '}
+            applicants{activeFilterCount > 0 ? `, ${activeFilterCount} filter(s) active` : ''}). Every claim cites exact counts and denominators — no fabricated findings.
           </p>
         </div>
-
         <button
           type="button"
           onClick={generateInsights}
-          disabled={loading}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-brand-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap disabled:opacity-60 self-start sm:self-auto"
+          disabled={loading || analytics.kpis.totalApplicants === 0}
+          className="inline-flex items-center gap-2 h-10 px-5 text-sm font-semibold text-slate-900 bg-white hover:bg-slate-50 rounded-lg shadow-md whitespace-nowrap disabled:opacity-60"
         >
           {loading ? (
-            <>
-              <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
-              Analyzing dataset…
-            </>
+            <Loader2 className="w-4 h-4 animate-spin text-brand-700" aria-hidden="true" />
           ) : (
-            <>
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
-              {cachedInsights ? 'Regenerate insights' : 'Generate AI insights'}
-            </>
+            <Sparkles className="w-4 h-4 text-brand-700" aria-hidden="true" />
           )}
+          {loading ? 'Analyzing dataset…' : insights ? 'Regenerate briefing' : 'Generate AI briefing'}
         </button>
-      </div>
-
-      {/* Reliability & Comparison Guard Banner */}
-      {hasReliabilityWarnings && (
-        <section className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 space-y-1.5 text-xs text-amber-900">
-          <div className="flex items-center gap-2 font-semibold">
-            <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Data reliability &amp; comparison notices</span>
-          </div>
-          <ul className="list-disc pl-5 space-y-1 text-amber-800">
-            {!comparison.topOnTimePartner && <li>{comparison.topPartnerMessage}</li>}
-            {!comparison.hasReliablePartnerComparison && <li>{comparison.partnerComparisonNote}</li>}
-            {!comparison.hasReliableCityComparison && <li>{comparison.cityComparisonNote}</li>}
-            {kpis.onTimeSampleSize === 0 && (
-              <li>
-                On-time delivery % is unavailable because no rows contain both a valid Expected_Delivery_Date and Actual_Delivery_Date.
-              </li>
-            )}
-            {currency.source === 'unspecified' && (
-              <li>
-                Shipping cost currency is not specified in the CSV headers, cells, or a Currency column; amounts are shown without assuming USD/$.
-              </li>
-            )}
-          </ul>
-        </section>
-      )}
+      </section>
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 px-4 py-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg"
-        >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{error}</span>
+        <div role="alert" className="px-4 py-3 text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg">
+          {error}
         </div>
       )}
 
-      {!cachedInsights && !loading && (
-        <section className="bg-white border border-slate-200 rounded-xl p-8 text-center space-y-3">
-          <Sparkles className="w-6 h-6 text-brand-700 mx-auto" aria-hidden="true" />
-          <h2 className="text-base font-semibold text-slate-900">
-            Ready to analyze {quality.uniqueRows.toLocaleString()} unique orders
-          </h2>
-          <p className="text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-            Click <span className="font-medium text-slate-900">Generate AI insights</span> to produce a grounded briefing honoring exact denominators, distinct order statuses, strict date-based on-time checks, currency labels, and partner eligibility rules.
-          </p>
-        </section>
-      )}
-
-      {loading && !cachedInsights && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-          <div className="h-4 w-40 bg-slate-200 rounded animate-pulse" />
-          <div className="h-3 w-full bg-slate-100 rounded animate-pulse" />
-          <div className="h-3 w-5/6 bg-slate-100 rounded animate-pulse" />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
-            <div className="h-24 bg-slate-100 rounded-lg animate-pulse" />
-            <div className="h-24 bg-slate-100 rounded-lg animate-pulse" />
-            <div className="h-24 bg-slate-100 rounded-lg animate-pulse" />
-          </div>
-        </div>
-      )}
-
-      {cachedInsights && (
-        <div className="space-y-6">
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-2">
-            <div className="flex items-center justify-between gap-4">
-              <h2 className="text-sm font-semibold text-slate-900">Executive summary</h2>
-              {cachedAt && (
-                <span className="text-xs font-mono text-slate-400">
-                  {new Date(cachedAt).toLocaleString()}
-                </span>
-              )}
+      {insights ? (
+        <div className="space-y-5">
+          <section className="bg-gradient-to-br from-white via-white to-brand-50/70 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-1">
+            <div className="h-1 w-full accent-gradient-bg" aria-hidden="true" />
+            <div className="p-5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900">Executive summary</h3>
+                {generatedAt && (
+                  <span className="text-xs text-slate-500 font-mono">
+                    Generated {new Date(generatedAt).toLocaleTimeString()}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-slate-700 leading-relaxed">{insights.executiveSummary}</p>
             </div>
-            <p className="text-sm text-slate-700 leading-relaxed">{cachedInsights.summary}</p>
           </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Which cities have more delivery delays?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {cachedInsights.delayedCities}
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <section className="bg-gradient-to-br from-white via-white to-emerald-50/50 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-2">
+              <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-teal-500" aria-hidden="true" />
+              <div className="p-5 space-y-2">
+                <h3 className="text-sm font-semibold text-slate-900">Highest-volume job roles</h3>
+                <p className="text-sm text-slate-700 leading-relaxed">{insights.topApplicationRoles}</p>
+              </div>
             </section>
-
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Which delivery partners perform better?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {cachedInsights.partnerPerformance}
-              </p>
-            </section>
-
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Where are shipping costs higher?
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {cachedInsights.shippingCosts}
-              </p>
+            <section className="bg-gradient-to-br from-white via-white to-rose-50/50 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-3">
+              <div className="h-1 w-full bg-gradient-to-r from-rose-500 to-red-600" aria-hidden="true" />
+              <div className="p-5 space-y-2">
+                <h3 className="text-sm font-semibold text-slate-900">Positions with low selection rates</h3>
+                <p className="text-sm text-slate-700 leading-relaxed">{insights.lowSelectionRoles}</p>
+              </div>
             </section>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Operational problems identified
-              </h3>
-              <ul className="space-y-2.5 text-sm text-slate-700 list-disc pl-5">
-                {cachedInsights.operationalProblems.map((item, idx) => (
-                  <li key={idx} className="leading-relaxed">{item}</li>
-                ))}
-              </ul>
-            </section>
+          <section className="bg-gradient-to-br from-white via-white to-brand-50/50 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-4">
+            <div className="h-1 w-full accent-gradient-bg" aria-hidden="true" />
+            <div className="p-5 space-y-2">
+              <h3 className="text-sm font-semibold text-slate-900">Screening score performance</h3>
+              <p className="text-sm text-slate-700 leading-relaxed">{insights.screeningAnalysis}</p>
+            </div>
+          </section>
 
-            <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Recommended improvements
-              </h3>
-              <ul className="space-y-2.5 text-sm text-slate-700 list-disc pl-5">
-                {cachedInsights.recommendations.map((item, idx) => (
-                  <li key={idx} className="leading-relaxed">{item}</li>
-                ))}
-              </ul>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <section className="bg-gradient-to-br from-white via-white to-amber-50/50 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-5">
+              <div className="h-1 w-full bg-gradient-to-r from-amber-400 to-orange-500" aria-hidden="true" />
+              <div className="p-5 space-y-2.5">
+                <h3 className="text-sm font-semibold text-slate-900">Recruitment bottlenecks</h3>
+                <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                  {insights.bottlenecks.map((item, i) => (
+                    <li key={i} className="leading-relaxed">{item}</li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+            <section className="bg-gradient-to-br from-white via-white to-emerald-50/50 border border-slate-200 rounded-xl overflow-hidden card-interactive anim-card stagger-6">
+              <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-cyan-500" aria-hidden="true" />
+              <div className="p-5 space-y-2.5">
+                <h3 className="text-sm font-semibold text-slate-900">Recommended improvements</h3>
+                <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                  {insights.recommendations.map((item, i) => (
+                    <li key={i} className="leading-relaxed">{item}</li>
+                  ))}
+                </ul>
+              </div>
             </section>
           </div>
 
-          {cachedInsights.dataLimitations.length > 0 && (
-            <section className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2">
-              <h3 className="text-xs font-semibold text-slate-700">
-                Data limitations &amp; quality caveats
-              </h3>
-              <ul className="space-y-1 text-xs text-slate-600 list-disc pl-5">
-                {cachedInsights.dataLimitations.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <section className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2 anim-card">
+            <h3 className="text-sm font-semibold text-slate-900">Data limitations &amp; sample caveats</h3>
+            <ul className="space-y-1.5 text-xs text-slate-600 list-disc pl-5">
+              {insights.dataLimitations.map((item, i) => (
+                <li key={i} className="leading-relaxed">{item}</li>
+              ))}
+            </ul>
+          </section>
         </div>
+      ) : (
+        !loading && (
+          <section className="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center space-y-2 anim-card">
+            <p className="text-sm font-medium text-slate-900">No briefing generated yet</p>
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
+              Click <strong>Generate AI briefing</strong> to analyze hiring demand, low selection rates, bottlenecks, and screening score correlation from your current dataset.
+            </p>
+          </section>
+        )
       )}
 
-      {/* Ask a grounded follow-up question */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      {/* Ask a grounded question */}
+      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
-            Ask a question about this dataset
-          </h2>
+          <h3 className="text-sm font-semibold text-slate-900">Ask a question about your dataset</h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Answers are restricted strictly to the computed statistics, formulas, and currency metadata from your active CSV.
+            Answers use only the computed summary metrics for the active filter selection.
           </p>
         </div>
 
-        <form onSubmit={handleAsk} className="flex flex-col sm:flex-row gap-2.5">
+        <div className="flex flex-wrap gap-2">
+          {SUGGESTED_QUESTIONS.map((q) => (
+            <button
+              key={q}
+              type="button"
+              disabled={asking || analytics.kpis.totalApplicants === 0}
+              onClick={() => askQuestion(q)}
+              className="text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 text-slate-700 disabled:opacity-50"
+            >
+              {q}
+            </button>
+          ))}
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            askQuestion(question);
+          }}
+          className="flex flex-col sm:flex-row gap-2"
+        >
           <input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="e.g., How is delivery success rate calculated and which partner has the most delays?"
-            className="flex-1 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600 focus:bg-white"
             maxLength={600}
+            placeholder="e.g., Which experience band has the highest selection rate?"
+            className="flex-1 h-10 px-3 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-600"
           />
           <button
             type="submit"
-            disabled={asking || !question.trim()}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-navy-900 hover:bg-navy-800 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50"
+            disabled={asking || !question.trim() || analytics.kpis.totalApplicants === 0}
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 text-sm font-medium text-white accent-gradient-bg accent-shadow hover:opacity-95 rounded-lg whitespace-nowrap disabled:opacity-50"
           >
-            <Send className="w-4 h-4" aria-hidden="true" />
-            {asking ? 'Answering…' : 'Ask'}
+            {asking ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Send className="w-4 h-4" aria-hidden="true" />
+            )}
+            Ask
           </button>
         </form>
 
         {askError && (
-          <p role="alert" className="text-xs text-red-700">{askError}</p>
+          <div role="alert" className="px-3 py-2 text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg anim-pop">
+            {askError}
+          </div>
         )}
 
         {qaHistory.length > 0 && (
-          <div className="divide-y divide-slate-100 pt-2">
+          <div className="space-y-3 pt-2 border-t border-slate-100">
             {qaHistory.map((item, idx) => (
-              <div key={idx} className="py-3 space-y-1.5">
-                <p className="text-xs font-semibold text-slate-900">{item.q}</p>
-                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{item.a}</p>
+              <div key={`${item.question}-${idx}`} className="p-4 rounded-xl bg-gradient-to-br from-slate-50 to-brand-50/40 border border-slate-200/80 space-y-1 anim-pop">
+                <div className="text-xs font-semibold text-brand-700">{item.question}</div>
+                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{item.answer}</p>
               </div>
             ))}
           </div>
         )}
       </section>
 
-      {/* Transparent KPI Definitions & Calculation Denominators */}
+      {/* KPI Definitions & Formulas Audit Table */}
       <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              KPI definitions &amp; calculation denominators
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Exact formulas verified from your uploaded CSV and passed to AI Insights.
-            </p>
-          </div>
-          <span className="text-xs font-mono text-slate-600 whitespace-nowrap">
-            Top partner: {comparison.topOnTimePartner ? comparison.topOnTimePartner.partner : 'None assigned'}
-          </span>
+        <div className="px-5 py-4 border-b border-slate-200">
+          <h3 className="text-sm font-semibold text-slate-900">KPI definitions &amp; calculation audit</h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Exact formulas and denominators shared across the dashboard cards, charts, and AI briefing.
+          </p>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-slate-500 font-medium">
-                <th className="py-2.5 px-5 whitespace-nowrap">Metric</th>
-                <th className="py-2.5 px-4 whitespace-nowrap">Calculated value</th>
-                <th className="py-2.5 px-4">Denominator / basis</th>
-                <th className="py-2.5 px-5">Definition</th>
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-medium">
+                <th className="px-5 py-2.5">Metric</th>
+                <th className="px-4 py-2.5">Current Value</th>
+                <th className="px-4 py-2.5">Formula</th>
+                <th className="px-5 py-2.5">Denominator</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {kpiDefinitions.map((def) => (
-                <tr key={def.key} className="align-top hover:bg-slate-50/60">
-                  <td className="py-3 px-5 font-medium text-slate-900 whitespace-nowrap">
-                    {def.label}
-                  </td>
-                  <td className="py-3 px-4 font-mono text-slate-800 whitespace-nowrap tabular-nums">
+              {analytics.kpiDefinitions.map((def) => (
+                <tr key={def.key}>
+                  <td className="px-5 py-3 font-medium text-slate-900 whitespace-nowrap">{def.label}</td>
+                  <td className="px-4 py-3 font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
                     {def.valueDisplay}
                   </td>
-                  <td className="py-3 px-4 text-slate-600 leading-relaxed">
-                    {def.denominator}
-                  </td>
-                  <td className="py-3 px-5 text-slate-600 leading-relaxed">
-                    <span className="font-mono text-[11px] text-slate-800 block mb-0.5">
-                      {def.formula}
-                    </span>
-                    {def.note}
-                  </td>
+                  <td className="px-4 py-3 text-slate-700">{def.formula}</td>
+                  <td className="px-5 py-3 text-slate-600">{def.denominator}</td>
                 </tr>
               ))}
             </tbody>
